@@ -444,7 +444,7 @@
      "name": "ORS",
      "mech": "low osmolarity",
      "use": "Dehydration",
-     "dose": "Plan B <span class=\"dose\">75 mL/kg over 4 h</span>",
+     "dose": "Plan B <span class=\"dose\">75 ml/kg over 4 h</span>",
      "side": "Na 75 mmol/L"
     },
     {
@@ -465,7 +465,7 @@
      "name": "Lactulose",
      "mech": "",
      "use": "Constipation, hepatic encephalopathy",
-     "dose": "<span class=\"dose\">0.5–1 mL/kg</span> 1–2 times daily",
+     "dose": "<span class=\"dose\">0.5–1 ml/kg</span> 1–2 times daily",
      "side": "Bloating"
     },
     {
@@ -521,8 +521,8 @@
      "name": "Blood transfusion",
      "mech": "",
      "use": "Severe anaemia",
-     "dose": "<span class=\"dose\">Whole blood 20 mL/kg</span> · packed cells 10 mL/kg over 3–4 h",
-     "side": "Overload: furosemide · SAM: 10 mL/kg over 3 h"
+     "dose": "<span class=\"dose\">Whole blood 20 ml/kg</span> · packed cells 10 ml/kg over 3–4 h",
+     "side": "Overload: furosemide · SAM: 10 ml/kg over 3 h"
     }
    ]
   },
@@ -539,42 +539,42 @@
      "name": "Adrenaline 1:10 000",
      "mech": "",
      "use": "Cardiac arrest",
-     "dose": "<span class=\"dose\">0.1 mL/kg (10 µg/kg) IV/IO</span> every 3–5 min",
-     "side": "Neonate: 0.1–0.3 mL/kg"
+     "dose": "<span class=\"dose\">0.1 ml/kg (10 µg/kg) IV/IO</span> every 3–5 min",
+     "side": "Neonate: 0.1–0.3 ml/kg"
     },
     {
      "name": "Adrenaline 1:1000",
      "mech": "",
      "use": "<b>Anaphylaxis</b> (IM) · croup (nebulised)",
-     "dose": "<span class=\"dose\">0.01 mL/kg IM</span> (max 0.5) · 0.5 mL/kg neb (max 5 mL)",
+     "dose": "<span class=\"dose\">0.01 ml/kg IM</span> (max 0.5) · 0.5 ml/kg neb (max 5 ml)",
      "side": "Repeat every 5 min"
     },
     {
      "name": "10% dextrose",
      "mech": "",
      "use": "Hypoglycaemia",
-     "dose": "<span class=\"dose\">2 mL/kg</span> (neonate) · <span class=\"dose\">5 mL/kg</span> (child)",
+     "dose": "<span class=\"dose\">2 ml/kg</span> (neonate) · <span class=\"dose\">5 ml/kg</span> (child)",
      "side": "Never 50% in children"
     },
     {
      "name": "Crystalloid",
      "mech": "NS / RL",
      "use": "Shock",
-     "dose": "<span class=\"dose\">10–20 mL/kg</span> bolus",
-     "side": "SAM: 15 mL/kg over 1 h"
+     "dose": "<span class=\"dose\">10–20 ml/kg</span> bolus",
+     "side": "SAM: 15 ml/kg over 1 h"
     },
     {
      "name": "10% calcium gluconate",
      "mech": "",
      "use": "Hypocalcaemia, hyperkalaemia",
-     "dose": "<span class=\"dose\">0.5 mL/kg</span> (child) · 2 mL/kg (neonate) IV slowly",
+     "dose": "<span class=\"dose\">0.5 ml/kg</span> (child) · 2 ml/kg (neonate) IV slowly",
      "side": "ECG; not with ceftriaxone"
     },
     {
      "name": "Sodium bicarbonate 8.4%",
      "mech": "",
      "use": "Severe acidosis in arrest, hyperkalaemia, TCA poisoning",
-     "dose": "<span class=\"dose\">1 mL/kg</span> (diluted for neonates)",
+     "dose": "<span class=\"dose\">1 ml/kg</span> (diluted for neonates)",
      "side": "Not in DKA routinely"
     },
     {
@@ -596,7 +596,7 @@
      "mech": "",
      "use": "Raised ICP, cerebral oedema (DKA)",
      "dose": "<span class=\"dose\">0.5–1 g/kg</span> over 20 min",
-     "side": "Or 3% saline 3–5 mL/kg"
+     "side": "Or 3% saline 3–5 ml/kg"
     },
     {
      "name": "Hydrocortisone",
