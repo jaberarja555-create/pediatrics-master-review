@@ -127,8 +127,12 @@ document.addEventListener('click',function(e){if(e.target.closest('[data-choose]
 var TOPICS=META.topics, PAGES=META.pages, NP=PAGES.length;
 /* the student's own blank note pages (side-rail button): stored in prr-upg as id -> {a: key of the book page they follow, n: time made};
    they get their own keys (their id), so book page keys and everything saved on book pages stay the same */
+/* Pages in the new design (owner, 8 Dec 2026; tools/nd): a topic's page keys carry the layout's version (META page kv: «growth~n:3»), so what
+   was saved on the old pages (drawings, text boxes, pictures, highlights) is not put on a different page of the new layout. Old highlights
+   are found again by their words in the same topic (reanchorHL), old page marks are carried over once (below), old drawings stay saved. */
+function pgGroup(p){return p.ex?'ex'+p.ch:(p.topic?p.topic+(p.kv?'~'+p.kv:''):'')}
 var BOOKN=PAGES.length,UPG=stj('upg')||{};
-(function(){var n={},ok={};PAGES.forEach(function(p,i){p.bn=i+1;var g=p.ex?'ex'+p.ch:p.topic;ok[g?g+':'+(n[g]=(n[g]||0)+1):p.id]=i});
+(function(){var n={},ok={};PAGES.forEach(function(p,i){p.bn=i+1;var g=pgGroup(p);ok[g?g+':'+(n[g]=(n[g]||0)+1):p.id]=i});
   Object.keys(UPG).filter(function(id){return UPG[id]&&ok[UPG[id].a]!==undefined}).sort(function(x,y){return UPG[x].n-UPG[y].n}).forEach(function(id){
     var a=PAGES.indexOf(META.pages.filter(function(p){return p.bn===ok[UPG[id].a]+1})[0]),j=a+1;while(j<PAGES.length&&PAGES[j].user)j++;
     PAGES.splice(j,0,{id:id,user:1,label:PAGES[a].label+' · صفحتي',a:UPG[id].a})});
@@ -137,7 +141,7 @@ var BIDX=[];PAGES.forEach(function(p,i){if(p.bn)BIDX[p.bn-1]=i});   // book page
 var byId={};PAGES.forEach(function(p,i){byId[p.id]=i});
 /* saved things (highlights, pages read, last page) are keyed by topic + page within the topic ("appendicitis:2"),
    so they stay in place when pages are added or moved elsewhere in the book */
-var PKEY=[],byKey={},KEYOF={};(function(){var n={};PAGES.forEach(function(p,i){var g=p.ex?'ex'+p.ch:p.topic,k=g?g+':'+(n[g]=(n[g]||0)+1):p.id;PKEY[i]=k;byKey[k]=i;KEYOF[p.id]=k})})();
+var PKEY=[],byKey={},KEYOF={};(function(){var n={};PAGES.forEach(function(p,i){var g=pgGroup(p),k=g?g+':'+(n[g]=(n[g]||0)+1):p.id;PKEY[i]=k;byKey[k]=i;KEYOF[p.id]=k})})();
 
 /* ---------- saved state ---------- */
 var readSet=stj('prog')||{};          // pageKey -> 1 done, 2 mastered (set by the student with the page button)
@@ -145,6 +149,10 @@ try{localStorage.removeItem('prr-read')}catch(e){}  // old automatic 'read' mark
 var HL=stj('hl')||{};                 // pageId -> [{s,e,c,t}]
 var KNOWN=stj('known')||{};           // cardKey -> 1
 var PROGU=stj('progu')||{};          // pageKey -> time of the student's last change (for sync)
+(function(){var KO=META.kvold||{},done=stj('kvmig')||{},now=Date.now(),ch=0,by={},ver={};PAGES.forEach(function(p,i){if(p.topic&&p.kv&&!p.ex){(by[p.topic]=by[p.topic]||[]).push(PKEY[i]);ver[p.topic]=p.kv}});
+  Object.keys(by).forEach(function(t){var O=KO[t],nw=by[t];if(!O||done[t]===ver[t])return;done[t]=ver[t];
+    nw.forEach(function(k,j){var o=t+':'+Math.min(O,Math.floor(j*O/nw.length)+1);if(readSet[o]&&!readSet[k]){readSet[k]=readSet[o];PROGU[k]=now;ch++}})});
+  if(ch){stj('prog',readSet);stj('progu',PROGU)}stj('kvmig',done)})();
 function saveRead(){stj('prog',readSet);stj('progu',PROGU);if(typeof syncSoon==='function')syncSoon();gcommit()}function saveKnown(){stj('known',KNOWN);if(typeof syncSoon==='function')syncSoon()}
 
 /* ---------- pages ---------- */
@@ -168,6 +176,7 @@ var LAZY=!navigator.webdriver||!!window.__lazy;if(LAZY)document.documentElement.
   var host=document.createElement('div');host.className='bk';if(!LAZY||PAGES[i].user){host.appendChild(srcPages[i].cloneNode(true));pw.dataset.r='1'}
   pw.appendChild(host);fr.appendChild(pw);wraps.push(pw)});pagesEl.appendChild(fr)})();
 function ensurePage(i){var pw=wraps[i];if(pw&&!pw.dataset.r)renderPage(i,1)}
+window.__goPage=function(n){goPage(n)};   // tools: open a book page (0-based)
 window.__renderAll=function(){for(var i=0;i<wraps.length;i++)ensurePage(i)};
 /* for tools/fill.js: measure every page with the app's own fillPage and give back {page hash: spacing} */
 window.__fillDump=function(){window.__flm=1;goIdx(0);var out={};for(var i=0;i<wraps.length;i++){if(PAGES[i].user)continue;renderPage(i,1);if(!wraps[i].dataset.dec)decorate(i);
@@ -220,7 +229,7 @@ function upgSec(p,prev){var s=document.createElement('section');s.className='pag
   s.innerHTML='<div class="uph"><span>صفحتي · My notes</span><em>'+esc(prev?prev.label:'')+'</em></div><div class="upl"></div>';return s}
 function upgRebuild(){
   for(var i=PAGES.length-1;i>=0;i--)if(PAGES[i].user){PAGES.splice(i,1);srcPages.splice(i,1);wraps[i].remove();wraps.splice(i,1)}
-  var n0={};PAGES.forEach(function(p){var g=p.ex?'ex'+p.ch:p.topic;p._k=g?g+':'+(n0[g]=(n0[g]||0)+1):p.id});
+  var n0={};PAGES.forEach(function(p){var g=pgGroup(p);p._k=g?g+':'+(n0[g]=(n0[g]||0)+1):p.id});
   Object.keys(UPG).filter(function(id){return UPG[id]}).sort(function(x,y){return UPG[x].n-UPG[y].n}).forEach(function(id){
     var a=-1;for(var q=0;q<PAGES.length;q++)if(!PAGES[q].user&&PAGES[q]._k===UPG[id].a){a=q;break}
     if(a<0)return;var j=a+1;while(j<PAGES.length&&PAGES[j].user)j++;
@@ -231,7 +240,7 @@ function upgRebuild(){
   NP=PAGES.length;wraps.forEach(function(pw,i){pw.dataset.i=i;delete pw.dataset.dec});
   BIDX=[];PAGES.forEach(function(p,i){if(p.bn)BIDX[p.bn-1]=i});
   byId={};PAGES.forEach(function(p,i){byId[p.id]=i});
-  PKEY=[];byKey={};KEYOF={};var n={};PAGES.forEach(function(p,i){var g=p.ex?'ex'+p.ch:p.topic,k=g?g+':'+(n[g]=(n[g]||0)+1):p.id;PKEY[i]=k;byKey[k]=i;KEYOF[p.id]=k});
+  PKEY=[];byKey={};KEYOF={};var n={};PAGES.forEach(function(p,i){var g=pgGroup(p),k=g?g+':'+(n[g]=(n[g]||0)+1):p.id;PKEY[i]=k;byKey[k]=i;KEYOF[p.id]=k});
   PTXT={};layout();PAGES.forEach(function(p,i){if(p.user||INK[PKEY[i]])inkRender(i)})}
 $('zoomBtn').onclick=function(e){e.stopPropagation();var f=$('penFly');if(!f.hidden&&f.dataset.k==='z')penFly(false);else zoomFly()};
 /* two-finger pinch on the pages zooms, also while the pen is on (owner, Nov 2026): once the fingers spread or close by > 8% it is a zoom, otherwise two fingers scroll */
@@ -291,7 +300,9 @@ function setProg(v){var c=currentPage(),k=PKEY[c];if(v)readSet[k]=v;else delete 
 var osRaf=0;$('scroller').addEventListener('scroll',function(){if(osRaf)return;osRaf=requestAnimationFrame(function(){osRaf=0;onScroll('s')})},{passive:true});
 function goPage(i){goIdx(BIDX[i]!=null?BIDX[i]:i)}
 function goIdx(i){i=Math.max(0,Math.min(NP-1,i));show('reader');layout();$('scroller').scrollTop=wraps[i].offsetTop-10;onScroll()}
-function lastPage(){var k=st('page');return k&&byKey[k]!==undefined?byKey[k]:0}
+function lastPage(){var k=st('page');if(!k)return 0;if(byKey[k]!==undefined)return byKey[k];
+  var m=/^([^:~]+):(\d+)$/.exec(k),O=m&&(META.kvold||{})[m[1]];if(!O)return 0;var f=-1,nw=0;PKEY.forEach(function(q,i){if(q.indexOf(m[1]+'~')===0&&PAGES[i].topic===m[1]){if(f<0)f=i;nw++}});
+  return f<0?0:f+Math.min(nw-1,Math.floor((+m[2]-1)*nw/O))}
 pagesEl.addEventListener('click',function(e){var rq=e.target.closest('table.rvtab tr.q');if(rq&&!e.target.closest('.gt')){rq.classList.toggle('open');return}var nm=e.target.closest('span.nm');if(nm){openNote(+nm.closest('.pw').dataset.i,+nm.dataset.k);return}
   var m=e.target.closest('mark.uhl');if(m){if(m.classList.contains('hasn'))openNote(+m.closest('.pw').dataset.i,+m.dataset.k);else pickHL(m);return}
   var r=e.target.closest('[data-p]');if(r){goPage(+r.dataset.p-1)}});
@@ -302,7 +313,7 @@ function reEsc(x){return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
 var xrMap={};XR.forEach(function(x){xrMap[x[0].toLowerCase()]=x});
 var xrRe=XR.length?new RegExp('(^|[^A-Za-z0-9])('+XR.map(function(x){return x[0]}).sort(function(a,b){return b.length-a.length}).map(reEsc).join('|')+')(?![A-Za-z0-9])','gi'):null;
 var noRe=/\((?:see )?(\d{1,2}\.\d)\)/g;
-function skipNode(n){return n.parentNode.closest('svg,a,abbr,mark,h1,.kicker,.hdr,.toc-h,button,.xr')}
+function skipNode(n){return n.parentNode.closest('svg,a,abbr,mark,h1,.kicker,.hdr,.toc-h,button,.xr,.q-rh,.q-rf,.q-tt,.q-cov,.q-fn,.q-sn')}
 function decorate(i){var pw=wraps[i];if(!pw||pw.dataset.dec)return;if(!pw.dataset.r){renderPage(i,1);if(pw.dataset.dec)return}pw.dataset.dec='1';
   var p=PAGES[i],sec=pw.querySelector('section.page');if(!sec)return;
   if(!p.topic||p.ex){if(!FRONT.test(p.id))termify(sec);return}   // links only on topic pages; definitions also in exam corners and rapid review
@@ -518,14 +529,17 @@ function renderPage(i,force){var pw0=wraps[i];if(!pw0||(!pw0.dataset.r&&!force))
 var PTXT={};function ptext(i){if(PTXT[i]===undefined){var raw=textNodes(srcPages[i]).map(function(n){return n.nodeValue}).join(''),nrm='',map=[],sp=true;
   for(var j=0;j<raw.length;j++){var c=raw[j];if(/\s/.test(c)){if(!sp){nrm+=' ';map.push(j);sp=true}}else{nrm+=c;map.push(j);sp=false}}PTXT[i]={raw:raw,n:nrm,map:map}}return PTXT[i]}
 function hlOk(i,h){if(!h.t)return true;var P=ptext(i);return P.raw.slice(h.s,h.e).replace(/\s+/g,' ').trim()===h.t}
-function hlFind(i,h){var P=ptext(i),t=h.t,full=!(t.length>=240&&h.e-h.s>240),best=-1,from=0,p,want=h.s||0;
-  while((p=P.n.indexOf(t,from))>=0){if(best<0||Math.abs(p-want)<Math.abs(best-want))best=p;from=p+1}
+function hlFind(i,h){var P=ptext(i),t=h.t||'',full=!(t.length>=240&&h.e-h.s>240),best=-1,from=0,p,want=h.s||0;
+  if(!t)return null;while((p=P.n.indexOf(t,from))>=0){if(best<0||Math.abs(p-want)<Math.abs(best-want))best=p;from=p+1}
   if(best<0)return null;var s=P.map[best],e=full?P.map[best+t.length-1]+1:s+(h.e-h.s);return {s:s,e:e}}
 function reanchorHL(){var moved=false,now=Date.now(),before=hsnap();
-  Object.keys(HL).forEach(function(k){var i=byKey[k];if(i===undefined)return;var keep=[];
-    HL[k].forEach(function(h){if(hlOk(i,h)){keep.push(h);return}
-      var g=k.slice(0,k.lastIndexOf(':')),cands=[i];for(var d=1;d<8;d++){[i-d,i+d].forEach(function(j){if(j>=0&&j<PKEY.length&&PKEY[j].slice(0,PKEY[j].lastIndexOf(':'))===g)cands.push(j)})}
-      for(var c=0;c<cands.length;c++){var f=hlFind(cands[c],h);if(f){h.s=f.s;h.e=f.e;h.u=now;moved=true;if(cands[c]===i)keep.push(h);else{var k2=PKEY[cands[c]];(HL[k2]=HL[k2]||[]).push(h)}return}}
+  Object.keys(HL).forEach(function(k){var i=byKey[k],old=false;
+    /* a highlight of the old layout («growth:3», no page has that key any more): its words are looked for on every page of the topic */
+    if(i===undefined&&k.indexOf('~')<0&&k.lastIndexOf(':')>0){var t0=k.slice(0,k.lastIndexOf(':'));for(var q=0;q<PAGES.length;q++)if(PAGES[q].topic===t0&&PAGES[q].kv&&!PAGES[q].ex){i=q;old=true;break}}
+    if(i===undefined)return;var keep=[];
+    HL[k].forEach(function(h){if(!old&&hlOk(i,h)){keep.push(h);return}
+      var g=PKEY[i].slice(0,PKEY[i].lastIndexOf(':')),cands=old?[]:[i];for(var d=old?0:1;d<(old?60:8);d++){[i-d,i+d].forEach(function(j){if(j>=0&&j<PKEY.length&&cands.indexOf(j)<0&&PKEY[j].slice(0,PKEY[j].lastIndexOf(':'))===g)cands.push(j)})}
+      for(var c=0;c<cands.length;c++){var f=hlFind(cands[c],h);if(f){h.s=f.s;h.e=f.e;h.u=now;moved=true;if(cands[c]===i&&!old)keep.push(h);else{var k2=PKEY[cands[c]];(HL[k2]=HL[k2]||[]).push(h)}return}}
       keep.push(h)});  // text not found: kept (still listed in My notes) but not drawn
     HL[k]=keep});
   if(!moved)return false;var cur=hsnap();Object.keys(before).forEach(function(id){if(cur[id]===undefined)HLDEL[id]=now});Object.keys(cur).forEach(function(id){delete HLDEL[id]});
@@ -1099,15 +1113,15 @@ TM.gl.forEach(function(r,i){r[0].forEach(function(f){TGL[gnorm(f)]=i})});
 function alts(keys,fn){return keys.sort(function(a,b){return b.length-a.length}).map(fn).join('|')}
 var AB_RE=Object.keys(TAB).length?new RegExp('(^|[^A-Za-z0-9])('+alts(Object.keys(TAB),rx)+')(s?)(?![A-Za-z0-9₀-₉⁺⁻])','g'):null;
 var GL_RE=Object.keys(TGL).length?new RegExp('(^|[^A-Za-z])('+alts(Object.keys(TGL),function(f){return rx(f).replace(/'/g,"['’]").replace(/-/g,'[-–]').replace(/ /g,'\\s+')})+')((?:e?s)?)(?![A-Za-z])','gi'):null;
-var TSKIP='svg,script,style,.gt,.ftr,h1,.kicker,.toc-h,.mzh,.chcov,a,input,textarea,.dgb';
-var TSKIP_AB='script,style,.gt,.ftr,h1,.kicker,.toc-h,.mzh,.chcov,a,input,textarea,svg .nogt,.dgb';
+var TSKIP='svg,script,style,.gt,.ftr,h1,.kicker,.toc-h,.mzh,.chcov,a,input,textarea,.dgb,.q-rh,.q-rf,.q-tt,.q-cov,.q-fn,.q-sn';
+var TSKIP_AB='script,style,.gt,.ftr,h1,.kicker,.toc-h,.mzh,.chcov,a,input,textarea,svg .nogt,.dgb,.q-rh,.q-rf,.q-tt,.q-cov,.q-fn,.q-sn';
 function termText(root,skip){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){return n.parentNode.closest(skip)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}}),a=[];while(w.nextNode())a.push(w.currentNode);return a}
 var TSC=0;function termPass(root,skip,re,key,seen){if(!re)return;termText(root,skip).forEach(function(n){var t=n.nodeValue,m,last=0,frag=null;re.lastIndex=0;
   while((m=re.exec(t))){var k=key(m[2]);
     /* part of a chemical formula (PO4, CO2, HCO3 written with <sub>): not an abbreviation */
     if(k!==undefined&&m.index+m[0].length===t.length&&n.nextSibling&&/^(SUB|SUP)$/.test(n.nextSibling.nodeName))k=undefined;
     if(k===undefined){re.lastIndex=m.index+m[1].length+1;continue}
-    var sk=k;if(seen){var bx=n.parentNode.closest('.box,.mb,tr.q,.qbq,.qbe,.face');if(bx){if(!bx.dataset.tsc)bx.dataset.tsc=String(++TSC);sk=k+'|'+bx.dataset.tsc}}
+    var sk=k;if(seen){var bx=n.parentNode.closest('.box,.mb,tr.q,.qbq,.qbe,.face,.q-box,.q-sec');if(bx){if(!bx.dataset.tsc)bx.dataset.tsc=String(++TSC);sk=k+'|'+bx.dataset.tsc}}
     if(seen&&seen[sk]){re.lastIndex=m.index+m[0].length;continue}  /* already explained in this box (owner, Nov 2026: was once per page, so a word in a later box had no meaning) */if(seen)seen[sk]=1;
     var st0=m.index+m[1].length,word=m[2]+m[3];frag=frag||document.createDocumentFragment();frag.appendChild(document.createTextNode(t.slice(last,st0)));
     var sp=n.parentNode.closest('svg')?document.createElementNS('http://www.w3.org/2000/svg','tspan'):document.createElement('span');sp.setAttribute('class','gt');sp.dataset.t=k;sp.textContent=word;frag.appendChild(sp);last=st0+word.length;re.lastIndex=last}

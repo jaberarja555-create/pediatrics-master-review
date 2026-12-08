@@ -576,7 +576,7 @@ def page_keys(meta_pages):
     """Stable key of each page: '<topic>:<n>' (n = page of the topic) or 'ex<ch>:<n>' for an Exam corner; same rule as app.js PKEY."""
     n, keys = {}, []
     for p in meta_pages:
-        g = f'ex{p["ch"]}' if p.get('ex') else p.get('topic')
+        g = f'ex{p["ch"]}' if p.get('ex') else (p['topic'] + (f'~{p["kv"]}' if p.get('kv') else '') if p.get('topic') else None)
         if g:
             n[g] = n.get(g, 0) + 1
             keys.append(f'{g}:{n[g]}')
@@ -734,6 +734,14 @@ def build():
     book = json.loads((CONTENT / 'book.json').read_text())
     book['chapters'] = [c for c in book['chapters'] if c.get('edition', 1) == 1]  # specialties wait for edition 2
     css = (SRC / 'app.css').read_text()
+    # chapters in the Obstetrics design (owner, 8 Dec 2026; tools/nd): finished A4 pages, used instead of the old layout of those chapters
+    ndf = CONTENT / 'nd' / 'pages.json'
+    ND = json.loads(ndf.read_text()) if ndf.exists() and os.environ.get('PRR_ND', '1') != '0' else []
+    ND_CH = {p['ch'] for p in ND}
+    if ND:
+        css += '\n' + (CONTENT / 'nd' / 'nd.css').read_text()
+    T_BY = {t['id']: t for c in book['chapters'] for t in c['topics']}
+    T_NO = {t['no']: t for c in book['chapters'] for t in c['topics']}
     chapter_css_all = ''.join(chapter_css(ch['no'], ch['color']) for ch in book['chapters'])
 
     # Read written topics → a stream of atoms per chapter (titles, boxes, raw blocks).
@@ -815,6 +823,17 @@ def build():
             if (CONTENT / 'img' / 'rrcover.jpg').exists():  # owner (Nov 2026): a cover page opens the Rapid Review
                 paged.append(('rrcover', ch, pno))
                 pno += 1
+        if key.startswith('ch') and ch['no'] in ND_CH:
+            for p in ND:
+                if p['ch'] != ch['no']:
+                    continue
+                if p.get('cov'):
+                    ch['_cover'] = pno
+                elif 'p' not in T_BY[p['tid']]:
+                    T_BY[p['tid']]['p'] = pno
+                paged.append(('nd', ch, p, pno))
+                pno += 1
+            continue
         if key.startswith('ch') and ch.get('poster') and (CONTENT / 'img' / ch['poster']).exists():  # owner (Nov 2026): a full poster opens the chapter
             ch['_cover'] = pno
             paged.append(('poster', ch, pno))
@@ -850,7 +869,7 @@ def build():
                                          for tk in dict.fromkeys(re.findall(r'data-tk="(\w+)"', a[1])) if tk in MTK) + '</div>'
                                for i, a in enumerate(stream))
             fills = plan.get('fills') or []
-            k_ = len(paged_keys := [x for x in paged if x[0] not in ('cover', 'rrcover', 'poster') and x[5] == key])
+            k_ = len(paged_keys := [x for x in paged if x[0] not in ('cover', 'rrcover', 'poster', 'nd') and x[5] == key])
             vj = min(56, int(max(0, fills[k_] - 20) * .9 / max(1, len(rows) - 1))) if k_ < len(fills) and not MEASURE else 0
             rqx = 0
             if '<div class="dk ' in body and k_ < len(fills) and fills[k_] and not MEASURE:
@@ -889,6 +908,18 @@ def build():
     html_pages += contents_pages(book, rr_first)
     topic_pages = {}
     for item in paged:
+        if item[0] == 'nd':
+            _, ch, p, n = item
+            h = p['html'].replace('{{PNO}}', str(n))
+            h = re.sub(r'\{\{T:([\d.]+)\}\}', lambda m: str(T_NO[m.group(1)].get('p', '')), h)
+            h = re.sub(r'<em data-pg="([\d.]+)"></em>', lambda m: '<em data-pg="%s">%s</em>' % (m.group(1), T_NO[m.group(1)].get('p', '')), h)
+            html_pages.append(f'<section class="page pp c{ch["no"]}" id="p{n}" data-id="p{n}"><div class="ppx">{h}</div></section>\n')
+            if p.get('cov'):
+                meta_pages.append({'id': f'p{n}', 'label': f'Chapter {ch["no"]} · {text(ch["title"])}', 'ch': ch['no'], 'chcover': 1})
+            else:
+                meta_pages.append({'id': f'p{n}', 'label': f'{p["no"]} · {p["label"]}', 'topic': p['tid'], 'ch': ch['no'], 'kv': 'n'})
+                topic_pages.setdefault(p['tid'], []).append(f'p{n}')
+            continue
         if item[0] == 'rrcover':
             _, ch, n = item
             html_pages.append(f'<section class="page rrcov" id="p{n}" data-id="p{n}" style="overflow:hidden"><div class="covbg" style="background-image:url(img/rrcover.jpg)"></div>'
@@ -987,6 +1018,8 @@ def build():
         'access': access, 'terms': terms(),
         'review': bool(os.environ.get('PRR_REVIEW')),  # authors' review copy: whole book open (never for docs/)
         'audio': audio_meta(meta_pages, topics_meta, book),
+        # pages per topic in the old layout, for the topics now in the new design (app.js carries the page marks over once)
+        'kvold': {k: v for k, v in json.loads((CONTENT / 'nd' / 'kvold.json').read_text()).items() if any(p['tid'] == k for p in ND if not p.get('cov'))} if ND else {},
         'edition': book['edition'], 'pages': meta_pages, 'topics': topics_meta, 'rr': rr_first, 'dr': next((c['_cover'] for c in book['chapters'] if c.get('poster') and c.get('_cover')), 0),
         'chips': book.get('search_chips', []),
         # cross-links (content/links.json): [phrase, topic id, first page]; topic numbers like (6.2) link too

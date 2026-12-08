@@ -1,0 +1,308 @@
+
+/* static TrueType fonts (tools/print/fonts_ttf.py): Chromium embeds the app's CFF / variable fonts as Type 3, which looks distorted on phones and printers */
+@font-face{font-family:'Src';src:url(../../tools/nd/fonts/sourceserif4-400.ttf) format('truetype');font-weight:100 500;font-style:normal}
+@font-face{font-family:'Src';src:url(../../tools/nd/fonts/sourceserif4-600.ttf) format('truetype');font-weight:550 650;font-style:normal}
+@font-face{font-family:'Src';src:url(../../tools/nd/fonts/sourceserif4-700.ttf) format('truetype');font-weight:651 900;font-style:normal}
+@font-face{font-family:'Inter';src:url(../../tools/nd/fonts/inter-400.ttf) format('truetype');font-weight:400}
+@font-face{font-family:'Inter';src:url(../../tools/nd/fonts/inter-500.ttf) format('truetype');font-weight:500}
+@font-face{font-family:'Inter';src:url(../../tools/nd/fonts/inter-600.ttf) format('truetype');font-weight:600}
+@font-face{font-family:'Inter';src:url(../../tools/nd/fonts/inter-700.ttf) format('truetype');font-weight:700}
+@font-face{font-family:'Inter';src:url(../../tools/nd/fonts/inter-800.ttf) format('truetype');font-weight:800}
+@font-face{font-family:'Cairo';src:url(../../tools/nd/fonts/cairo-400.ttf) format('truetype');font-weight:100 500;unicode-range:U+0600-06FF,U+FB50-FEFF}
+@font-face{font-family:'Cairo';src:url(../../tools/nd/fonts/cairo-700.ttf) format('truetype');font-weight:501 900;unicode-range:U+0600-06FF,U+FB50-FEFF}
+@page{size:A4;margin:0}
+:root{--ink:#1c1917;--muted:#57534e;--ink-2:#44403c;--rule:#d6d3d1;--line:#e7e5e4;--gold:#b7791f;--gold-soft:#fdf3dc;--hi:#fde68a;
+  --trap:#c2410c;--trap-bg:#fff;--guide:#1d4ed8;--guide-bg:#fff;--next-bg:#fff}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font-family:'Src','Inter','Cairo',serif;font-size:10.8pt;line-height:1.45;color:var(--ink);font-variant-numeric:lining-nums;hyphens:manual;orphans:3;widows:3}
+b,strong{font-weight:650}
+p{margin:0 0 5pt;text-align:justify}
+.chap{break-before:page}
+.chap:first-child{break-before:auto}
+/* chapter opening: the chapter picture with its title, then its topics */
+/* chapter cover: a page of its own (owner, 29 Nov 2026) */
+.cov{height:262mm;display:flex;flex-direction:column}
+.cov .ctop{display:flex;align-items:center;justify-content:space-between;gap:5mm;padding-bottom:4mm;border-bottom:.6pt solid var(--line)}
+.cov .ctop img{height:19mm;width:auto}
+.cov .ctop div{text-align:right}
+.cov .ctop b{font:800 11pt/1.1 Inter,'Cairo',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.cov .ctop span{display:block;font:500 8pt Inter,'Cairo',sans-serif;color:var(--muted);margin-top:.8mm;letter-spacing:.04em}
+.cov .cno{margin:11mm 0 0;font:800 10pt Inter,'Cairo',sans-serif;letter-spacing:.32em;text-transform:uppercase;color:var(--ch)}
+.cov .cno::after{content:'';display:block;width:16mm;height:1.6pt;background:var(--ch);margin-top:3mm}
+.cov h1{font:800 31pt/1.08 Inter,'Cairo',sans-serif;color:var(--ch-dark);margin:5mm 0 8mm;letter-spacing:-.01em}
+.cov .cpic{flex:1;min-height:70mm;border-radius:3mm;overflow:hidden;background:var(--ch-tint)}
+.cov .cpic img{display:block;width:100%;height:100%;object-fit:cover}
+.cov .cin{margin-top:8mm}
+.cov .cin h3{font:800 8.5pt Inter,'Cairo',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--ch);margin:0 0 2mm}
+.cov ol{list-style:none;margin:0;padding:0;columns:var(--cc,1);column-gap:8mm}
+.cov li{display:flex;align-items:baseline;gap:3mm;padding:2.2mm 0;border-top:.5pt solid var(--ch-line);break-inside:avoid;font:600 10.5pt/1.3 Inter,'Cairo',sans-serif}
+.cov li i{font-style:normal;font-weight:800;color:var(--ch);min-width:9mm}
+.cov li span{flex:1}
+.cov li small{display:block;font:400 8.2pt/1.35 Inter,'Cairo',sans-serif;color:var(--muted);margin-top:.6mm}
+.cov li em{font:700 10pt Inter,'Cairo',sans-serif;font-style:normal;color:var(--ch-dark);min-width:8mm;text-align:right}
+.cov .cbot{margin-top:6mm;padding-top:3mm;border-top:1.4pt solid var(--ch);display:flex;justify-content:space-between;font:600 8pt Inter,'Cairo',sans-serif;color:var(--muted)}
+.tmk{position:absolute;font:3pt/1 Inter,'Cairo',sans-serif;color:#fff}
+.tt,h2{position:relative}
+/* topic */
+.tt{display:flex;margin:8mm 0 1.6mm;break-after:avoid}
+.cov+.topic .tt{margin-top:0}
+.tt span{background:#fff;color:var(--ch);font:800 13.5pt/1 Inter,'Cairo',sans-serif;padding:2.2mm 3.2mm;border:1pt solid var(--ch);border-radius:1.6mm 0 0 1.6mm}
+.tt b{flex:1;background:var(--ch-tint-2);color:var(--ch-dark);font:800 13.5pt/1 Inter,'Cairo',sans-serif;padding:2.2mm 4mm;border:1pt solid var(--ch);border-left:0;border-radius:0 1.6mm 1.6mm 0}
+.tsub{font:500 9pt Inter,'Cairo',sans-serif;color:var(--muted);margin:0 0 3mm 1mm;break-after:avoid}
+/* sections */
+h2{font:700 12.4pt/1.3 Inter,'Cairo',sans-serif;color:var(--ch-dark);margin:5mm 0 2mm;padding:0 0 1.2mm;border-bottom:.6pt solid var(--ch-line);break-after:avoid}
+h2 .sn{color:var(--ch);margin-right:2.2mm}
+.sec:first-child h2{margin-top:2mm}
+h3,h4{font:700 11pt Inter,'Cairo',sans-serif;color:var(--ch-dark);margin:3mm 0 1.2mm;break-after:avoid}
+ul,ol{margin:0 0 5pt;padding-left:5mm}
+li{margin:0 0 1.8pt}
+ul.b{list-style:none;padding-left:4.5mm}
+ul.b>li{position:relative}
+ul.b>li::before{content:'';position:absolute;left:-3.6mm;top:.55em;width:1.6mm;height:1.6mm;border-radius:50%;background:var(--ch)}
+.small,p.small{font-size:9.8pt;color:var(--ink-2)}
+.dose{font-family:Inter,'Cairo',sans-serif;font-size:9.8pt;font-weight:600}
+.abx small{font-size:inherit;font-weight:400}
+/* tables: one colour, thin rules */
+table.t{width:100%;border-collapse:collapse;margin:2.5mm 0 4.5mm;font:400 9.7pt/1.4 Inter,'Cairo',sans-serif;border-top:.9pt solid var(--ch);border-bottom:.9pt solid var(--ch)}
+table.t th{background:var(--ch-tint-2);color:var(--ch-dark);text-align:left;font-weight:700;padding:1.8mm 2.4mm;border-bottom:.7pt solid var(--ch);vertical-align:middle;line-height:1.25}
+table.t th.nw{white-space:nowrap}
+table.t td{padding:1.4mm 2.4mm;border-bottom:.4pt solid var(--line);vertical-align:top}
+table.t tr:last-child td{border-bottom:0}
+table.t.spt{font-size:9.1pt;line-height:1.3}table.t.spt td{padding:1.2mm 1.6mm}table.t.spt td.sp{width:20mm;padding:1.2mm 0 1.2mm 0;vertical-align:middle}table.t.spt td.sp img{display:block;width:20mm;height:17mm;object-fit:contain}table.t.spt .ar{font-size:7.6pt;color:var(--muted,#555);font-weight:400}
+table.t td.hl{font-weight:700;color:var(--ch-dark)}
+table.t thead{display:table-header-group}
+table.t tr{break-inside:avoid}
+/* no lonely lines (owner, 29 Nov 2026: «relevant info starts on a new page as one line»): a table, a list and the rows of a box keep at least
+   two rows together at the start and at the end of a page; the sentence that introduces a long table stays with it
+   (only inside the piece: a rule on its first or last row would pass to the whole table and glue it to its neighbours) */
+table.t tbody tr:first-child:not(:last-child),.rs .r:first-child:not(:last-child),ul>li:first-child:not(:last-child),ol>li:first-child:not(:last-child){break-after:avoid}
+table.t tbody tr:last-child:not(:first-child),.rs .r:last-child:not(:first-child),ul>li:last-child:not(:first-child),ol>li:last-child:not(:first-child){break-before:avoid}
+p:has(+table.t.long){break-after:avoid}
+.newpage{break-before:page}
+table.t td[rowspan]{border-left:.4pt solid var(--line)}
+/* light print (owner, 29 Nov 2026: the printer: fewer colours; «light colours, especially fewer solid bars and heavy areas, but keep the
+   design»): topic number and picture letters outlined, picture labels white with dark text, table rules thinner, header rows the lightest
+   tint; box title bars stay filled in their colour (owner: «leave these in nice design»), everything inside a box is black */
+/* boxes: only the title tag is coloured */
+.box{margin:3mm 0 4mm;padding:2.6mm 3.4mm 2.2mm;background:#faf9f7;border:.5pt solid #e7e5e4;border-radius:2mm;font-size:10.3pt;line-height:1.42;break-inside:avoid}
+.box.brk{break-inside:auto}
+.box .bh{display:block;width:fit-content;break-after:avoid;font:800 7.2pt/1 Inter,'Cairo',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#fff;background:var(--bc,var(--ch));padding:1mm 2.2mm;border-radius:1mm;margin:0 0 2mm}
+.box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+/* box colours from the book cover's navy and gold (owner, 29 Nov 2026: «use better colours than these greens and purple»; then «the yellow one is bad»):
+   (owner, same day: «distinguishing, pseudocyesis, hospital protocol bar colours I didn't like»): scenario light green, clinical picture maroon, distinguishing apricot, trap light red, protocol teal, key points periwinkle;
+   older note: distinguishing steel blue, trap rust, protocol slate, local practice taupe */
+.box.case{--bc:#4caf6e}.box.pic{--bc:#8c2f39}.box.dif{--bc:#e8892b}.box.trap{--bc:#d64545}.box.guide{--bc:#1a9a9a}.box.next{--bc:#2b8fd6}.box.loc{--bc:#e0528f}.box.core{--bc:#5a6fd6}
+/* design A (owner, 29 Nov 2026: shown A band / B edge / C tag, chose A): a full-width colour band on top with the title in white, the
+   box white with a fine border, the text inside black */
+.box{background:#fff!important;padding:0 0 2.2mm!important;border:.6pt solid #cfcac4;border-radius:2mm;overflow:hidden}
+.box>*:not(.bh):not(.mk){margin-left:3.2mm!important;margin-right:3.2mm!important}
+.box .bh{display:block!important;width:auto!important;margin:0 0 2mm!important;padding:1.4mm 3.2mm!important;border-radius:0!important;background:var(--bc,var(--ch))!important;color:#fff!important;font-size:8.2pt!important;border:0!important}
+.box.boxcont{padding-top:2.2mm!important}
+.box .box{margin-top:2mm!important}
+.box .box{margin:2.5mm 0 0;background:#fff}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin:3mm 0 4mm;align-items:stretch;break-inside:avoid}
+.pair>.box{margin:0}
+.unpair>.box{margin:3mm 0 4mm}
+.xrow,.two{display:block}
+.qa .q{margin:0 0 1.2mm}
+.qa .a{font-weight:650;border-top:.5pt dashed #d6d3d1;padding-top:1.2mm}
+.qa .a::before{content:'Answer  ';font:800 7.2pt Inter,'Cairo',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#57534e}
+.fl>b{display:block;font:700 9.8pt Inter,'Cairo',sans-serif;margin:0 0 1.5mm}
+.eqs{margin:0;font:400 9.8pt/1.55 Inter,'Cairo',sans-serif;color:#1c1917;text-align:left}
+.eqs i{font-style:normal;font-weight:800;color:#78716c;margin:0 1.3mm}
+.eqs b{font-weight:800}
+.rs .r{display:flex;align-items:flex-end;gap:1.6mm;padding:1.1mm 0;border-bottom:.4pt solid #ece8e4;font:400 9.5pt/1.35 Inter,'Cairo',sans-serif}
+.rs .r>span:first-child{flex:0 1 auto}
+.rs .r .ld{flex:1 1 6mm;min-width:6mm;border-bottom:1.1pt dotted #a8a29e;margin-bottom:1.1mm}
+.rs .r .to::before{content:'→';margin-right:1.4mm;font-weight:800;color:#78716c}
+.rs .r:last-child{border-bottom:0}
+.rs .r,.qa .q,.qa .a,.eq,.fl{break-inside:avoid}
+.box.brk>.bh+*{break-before:avoid}
+.rs .to{flex:0 0 auto;max-width:52%;font-weight:700;color:#1c1917;text-align:right}
+.ladder{margin:2mm 0 2.5mm;font:400 9.6pt Inter,'Cairo',sans-serif;break-inside:avoid}
+.ladder .st{display:flex;justify-content:space-between;gap:3mm;padding:1.4mm 2.4mm;margin:0 0 1mm;border-radius:1mm;background:var(--ch-tint-2);border-left:1.2mm solid var(--ch-line)}
+.ladder .st.dark{border-left-color:var(--ch)}
+.ladder .st.gold{border-left-color:var(--ch-mid)}
+/* drawings and pictures */
+.fig{margin:3mm 0 4.5mm;break-inside:avoid;text-align:center}
+.fig svg{display:block;height:auto;margin:0 auto;max-width:100%}
+.cap{font:400 9.1pt/1.4 Inter,'Cairo',sans-serif;color:var(--ink-2);margin:2mm auto 0;max-width:160mm;text-align:center}
+.cap b{color:var(--ch-dark)}
+figure{margin:3mm 0 4.5mm;break-inside:avoid}
+figure .fps{display:flex;gap:4mm;justify-content:center;align-items:flex-end}
+/* a collage cut into its panels (split_pictures): rows of panels, each with a numbered label under it */
+figure .fsp{display:flex;flex-direction:column;align-items:center;gap:3.2mm}
+figure .fsr{display:flex;gap:4mm;justify-content:center;align-items:flex-start}
+figure .fsc{display:flex;flex-direction:column;align-items:center}
+figure .fp.fsi{border:.5pt solid #d6dee8;border-radius:1.6mm;overflow:hidden;background:#fff}
+figure .fp.fsi>img{display:block;width:100%;height:100%;object-fit:contain}
+figure .fsl{display:flex;gap:1.4mm;align-items:flex-start;justify-content:center;margin-top:1.3mm;font:600 8.2pt/1.25 Inter,'Cairo',sans-serif;
+  color:#1c1917;text-align:center}
+figure .fsl b{flex:none;width:4.3mm;height:4.3mm;border-radius:50%;background:var(--tb);color:#fff;font:800 7pt/4.3mm Inter,sans-serif;text-align:center}
+figure .fp{position:relative;flex:none}
+figure .fp.fpi>img{display:block;width:100%;height:100%;object-fit:contain;border-radius:1.6mm}
+.pg img{max-width:100%}
+figure .lbw{position:relative;border-radius:1.6mm;overflow:hidden}
+figure .lbw img{display:block;width:100%;height:100%;object-fit:cover}
+figure .lbw svg{position:absolute;inset:0;width:100%;height:100%}
+figure .lbt{position:absolute;transform:translate(-50%,-50%);font:700 7.6pt/1.15 Inter,'Cairo',sans-serif;color:#111;background:rgba(255,255,255,.92);border:.6pt solid #44403c;padding:.5mm 1.4mm;border-radius:.8mm;white-space:nowrap;box-shadow:0 .3mm .8mm rgba(0,0,0,.3)}
+figure .lbs line{vector-effect:non-scaling-stroke;stroke-linecap:round}
+figure .lbs line.o{stroke:#fff;stroke-width:2.6px}
+figure .lbs line.i{stroke:#111827;stroke-width:1.5px}
+figure .fk{position:absolute;left:1.2mm;top:1.2mm;font:800 7.4pt Inter,'Cairo',sans-serif;background:#fff;color:var(--ch-dark);border:.7pt solid var(--ch);border-radius:50%;width:4.4mm;height:4.4mm;display:grid;place-items:center}
+figure figcaption{font:400 9.1pt/1.4 Inter,'Cairo',sans-serif;color:var(--ink-2);margin:2mm auto 0;max-width:160mm;text-align:center}
+figure figcaption .fn{font-weight:700;color:var(--ch-dark)}
+/* a narrow picture with its caption beside it (size_pictures: fside) */
+figure.fside{display:flex;align-items:center;justify-content:center;gap:6mm}
+figure.fside>.fps{flex:none;justify-content:flex-start}
+figure.fside>figcaption{flex:0 1 auto;max-width:82mm;margin:0;text-align:left;padding-left:4mm;border-left:1.2pt solid var(--ch-line)}
+figure.fside>figcaption .fn{display:block;margin-bottom:.8mm}
+.fwrap{display:block}
+/* sheets made by paginate.js: one A4 text area each */
+.pg{width:176mm;height:262.6mm;overflow:hidden;position:relative}
+/* the printed sheet: running head (this page's own chapter), the text area, the page number */
+.sheet{width:210mm;height:297mm;position:relative;overflow:hidden;break-after:page}
+.sheet:last-child{break-after:auto}
+.sheet>.pg{position:absolute;top:18mm;left:17mm}
+.sheet .rh{position:absolute;top:9mm;left:17mm;right:17mm;display:flex;justify-content:space-between;padding-bottom:1.4mm;border-bottom:.5pt solid #d6d3d1;font:600 7.6pt Inter,'Cairo',sans-serif;color:#78716c}
+.sheet .rh b{color:#44403c}
+.sheet .rf{position:absolute;bottom:8mm;left:17mm;right:17mm;display:flex;justify-content:space-between;font:600 7.6pt Inter,'Cairo',sans-serif;color:#78716c}
+.sheet .rf b{color:#44403c}
+.tt.bm b{border-radius:1.6mm}
+.pg>:first-child{margin-top:0!important}
+.pg .cov{height:100%}
+.splitA{text-align-last:justify}
+.boxcont>.bh{display:none}
+/* the hidden marks render.js reads to find blank page feet */
+[data-fl]{position:relative}
+.mk{position:absolute;left:0;font:3pt/1 Inter,'Cairo',sans-serif;color:#fff;white-space:nowrap}
+.mk.s{top:0}.mk.e{bottom:0}
+/* end of chapter */
+.endm{margin-top:8mm;padding-top:3mm;border-top:1.3pt solid var(--ch)}
+.endm h2{border:0;margin:2mm 0}
+.ar,[dir=rtl]{font-family:'Cairo','Src',sans-serif}
+
+/* black-and-white chapter pages (owner, 29 Nov 2026: «the pages still look coloured: keep the chapter pages white and black, only specific
+   things get colours, and reduce the density of the design-A bars»). Colour stays only on: the photos and drawings, a thin chapter colour
+   on the topic title bar, and the box title bars, now a light tint of their colour with the title in that colour. Headings, tables,
+   bullets, rules, picture letters and captions are black and grey. */
+/* title bars light blue (owner, 29 Nov 2026: «for the title use light blue») */
+:root{--tb:#5b9bd5;--tbl:#e4f0fa}
+/* titles: the colour is in the bar shapes, the title text stays black (owner, 29 Nov 2026: «not text colour, I said bar design and shape») */
+h3,h4{color:#1c1917}
+h2{display:flex;align-items:center;gap:0;color:#1c1917;border:0;padding:0;font-size:12.4pt;border-radius:1.2mm 0 0 1.2mm;
+  background:linear-gradient(90deg,var(--tbl) 0,var(--tbl) 40%,rgba(255,255,255,0) 100%)}
+h2 .sn{align-self:stretch;display:flex;align-items:center;margin:0 3mm 0 0;padding:1.3mm 4.6mm 1.3mm 2.6mm;background:var(--tb);color:#fff;
+  border-radius:1.2mm 0 0 1.2mm;clip-path:polygon(0 0,calc(100% - 2.6mm) 0,100% 50%,calc(100% - 2.6mm) 100%,0 100%)}
+ul.b>li::before{background:#57534e}
+/* table header bars in the light blue of the title bars (owner, 29 Nov 2026: «the table bars look grey, use something better») */
+table.t{border-top:1.4pt solid var(--tb);border-bottom:.9pt solid var(--tb)}
+table.t th{background:var(--tbl);color:#1c1917;border-bottom:.7pt solid var(--tb)}
+/* a visible grid so every cell is clearly divided (owner, 29 Nov 2026: «lines inside tables must be visible») */
+table.t th,table.t td{border:.55pt solid #a9bccf!important}
+table.t th{border-top:1.4pt solid var(--tb)!important;border-bottom:.8pt solid var(--tb)!important}
+table.t tr:last-child td{border-bottom:.9pt solid var(--tb)!important}
+table.t td[rowspan]{border-left:.55pt solid #a9bccf}
+table.t td.hl{color:#1c1917}
+.ladder .st{background:#f5f5f4;border-left-color:#d6d3d1}
+.ladder .st.dark{border-left-color:#44403c}
+.ladder .st.gold{border-left-color:#a8a29e}
+figure .fk{color:#1c1917;border-color:#44403c}
+figure figcaption .fn,.cap b{color:#1c1917}
+.tt{display:flex;align-items:stretch;gap:0;border:0;padding:0;background:none}
+.tt span{position:relative;z-index:1;display:flex;align-items:center;background:var(--tb);color:#fff;border:0;border-radius:1.6mm 0 0 1.6mm;
+  padding:2.2mm 6mm 2.2mm 3.4mm;font:800 14pt/1 Inter,'Cairo',sans-serif;clip-path:polygon(0 0,calc(100% - 3.4mm) 0,100% 50%,calc(100% - 3.4mm) 100%,0 100%)}
+.tt b{flex:1;display:flex;align-items:center;margin-left:-3.4mm;padding:2.2mm 5mm 2.2mm 6.4mm;background:var(--tbl);color:#1c1917;border:0;
+  border-radius:0 6mm 6mm 0;font:800 15pt/1.15 Inter,'Cairo',sans-serif}
+.tsub{margin-top:1.6mm}
+/* box title bars: a light tint of the box colour with a small solid arrow of that colour at its start; black title */
+.box{border-color:color-mix(in srgb,var(--bc,#44403c) 26%,#fff)!important}
+.box .bh{position:relative;background:color-mix(in srgb,var(--bc,#44403c) 13%,#fff)!important;color:#1c1917!important;border:0!important;
+  padding:1.5mm 3.2mm 1.5mm 7.4mm!important;font:800 7.7pt/1 Inter,'Cairo',sans-serif!important;letter-spacing:.1em!important}
+.box .bh::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5mm;background:var(--bc,#44403c);
+  clip-path:polygon(0 0,55% 0,100% 50%,55% 100%,0 100%)}
+.endm{border-top-color:#44403c}
+
+/* the book's lists (owner, 2 Dec 2026: «organise all the abbreviations in one place at the beginning … like a professional book; the word
+   definition place I don't like its organisation»; then «the abbreviations take a lot of pages … look bad in organisation and
+   tidiness»): Abbreviations before chapter 1 as a two-column table (short form bold in its own column, one line per entry where it
+   fits, a hairline under each row), one Glossary after the last chapter in two columns (bold term, its explanation after it, later lines
+   indented under the term); letter headings are light blue bars like the book's table headers, text black. paginate.js lays out
+   the columns (.lcs > .lc): full pages fill every column, the last page is balanced. */
+.tt.bm b{margin-left:0;border-radius:6mm;padding-left:4.4mm}
+.gll,.abl{display:block!important;margin:3mm 0 0}
+.lcs{display:flex;align-items:flex-start}
+.lcs>.lc{flex:1 1 0;min-width:0;display:flow-root}
+.lcs>.lc+.lc{margin-left:5mm;padding-left:5mm;border-left:.5pt solid #d5e2f0;align-self:stretch}
+/* abbreviations: a two-column table, one line per entry where it fits; short form bold in its own column, a hairline under each row */
+.abl{font:400 8.6pt/1.32 Inter,'Cairo',sans-serif;color:#1c1917}
+.abl .ge{display:grid;grid-template-columns:17mm minmax(0,1fr);column-gap:2mm;break-inside:avoid;padding:.5mm 1mm;border-bottom:.35pt solid #e2e8ef}
+.abl .ge b{font-weight:800;color:#1c1917}
+/* glossary: bold term, its explanation after it, later lines indented under the term */
+.gll{font:400 9.6pt/1.5 Inter,'Cairo',sans-serif;color:#1c1917}
+.gll .ge{break-inside:avoid;margin:0 0 2.2mm;padding-left:4mm;text-indent:-4mm}
+.gll .ge b{font-weight:800;color:#1c1917;margin-right:1.2mm}
+/* letter headings: a light blue bar like the table headers of the book */
+.gll .lt,.abl .lt{break-after:avoid;break-inside:avoid;display:block;font:800 9.4pt/1 Inter,'Cairo',sans-serif;color:#1c1917;
+  background:var(--tbl);border-left:1.2mm solid var(--tb);padding:1.1mm 2.2mm;margin:2.6mm 0 .8mm}
+.gll .lt{margin-bottom:1.6mm}
+.gll .lt:first-child,.abl .lt:first-child{margin-top:0}
+/* distinguishing rows: clue | → answer, no dotted leader (owner: «what are those lines in the orange table») */
+.rs .r{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:4mm;align-items:baseline;padding:1.6mm 0!important}
+.rs .r .ld{display:none}
+.rs .to{text-align:left!important;max-width:none!important}
+/* more air on every page (owner, same day: «this page and others look congested») */
+body{line-height:1.55}
+p{margin:0 0 6.5pt}
+li{margin:0 0 2.6pt}
+h2{margin:7mm 0 3mm!important}
+.sec:first-child h2{margin-top:3mm!important}
+.box{margin:4mm 0 4.5mm!important;line-height:1.55}
+.box>p,.box .qa .q{margin-bottom:2mm}
+table.t{margin:3.5mm 0 5.5mm!important;line-height:1.5}
+table.t td{padding:1.9mm 2.8mm!important}
+table.t th{padding:2mm 2.8mm!important}
+figure,.fig{margin:4.5mm 0 6mm!important}
+
+/* a topic set a little tighter so its last few lines do not take a page of their own (render.js passes the topics, paginate.js marks .tg) */
+.pg p.tg{margin-bottom:4.5pt!important;line-height:1.47}
+.pg h2.tg{margin:5mm 0 2.4mm!important}
+.pg .box.tg{margin:3mm 0 3.4mm!important;line-height:1.47}
+.pg table.t.tg{margin:2.6mm 0 4mm!important;line-height:1.42}
+.pg table.t.tg td{padding:1.4mm 2.4mm!important}.pg table.t.tg th{padding:1.5mm 2.4mm!important}
+.pg figure.tg,.pg .fig.tg{margin:3mm 0 4mm!important}
+.pg ul.tg li,.pg ol.tg li{margin-bottom:1.6pt}
+
+/* bigger text (owner, 1 Dec 2026: «in general the text is small») and spare room spent in the text itself (same day: «why is the text forced
+   up there, small and congested, while there is empty space»; then «annoying space between boxes or between a title and the first line»):
+   the gaps between blocks and under titles stay small and FIXED; spare room makes the text a little larger and its lines a little more open.
+   --lx (whole topic, render.js, 0–3): text up to +2.2 % per step, line spacing; --px (one page, paginate.js, 0–2.5): line spacing only. */
+.pg>p{font-size:calc(10.8pt*(1 + .022*var(--lx,0)))!important;line-height:calc(1.52 + .03*var(--lx,0) + .04*var(--px,0))!important;margin:0 0 calc(5.5pt + .6pt*var(--lx,0) + .8pt*var(--px,0))!important}
+.pg>ul,.pg>ol{font-size:calc(10.8pt*(1 + .022*var(--lx,0)));line-height:calc(1.52 + .03*var(--lx,0) + .04*var(--px,0));margin:0 0 5.5pt}
+.pg>ul>li,.pg>ol>li{margin-bottom:calc(2pt + .4pt*var(--lx,0) + .6pt*var(--px,0))!important}
+.pg>table.t{font-size:calc(9.7pt*(1 + .022*var(--lx,0)))!important;line-height:calc(1.45 + .03*var(--lx,0) + .04*var(--px,0))!important;margin:2.4mm 0 4mm!important}
+.pg>table.t.spt{font-size:calc(9.1pt*(1 + .022*var(--lx,0)))!important}
+.pg>table.t td{padding:calc(1.6mm + .2mm*var(--lx,0) + .3mm*var(--px,0)) 2.6mm!important}
+.pg>table.t th{padding:calc(1.7mm + .15mm*var(--lx,0) + .2mm*var(--px,0)) 2.6mm!important}
+.pg>.box{font-size:calc(10.3pt*(1 + .022*var(--lx,0)))!important;line-height:calc(1.5 + .03*var(--lx,0) + .04*var(--px,0))!important;margin:3.4mm 0 4mm!important}
+.pg>.box>p,.pg>.box>ul>li,.pg>.box>ol>li{margin-bottom:calc(1.6mm + .2mm*var(--lx,0) + .3mm*var(--px,0))}
+.pg>h2{margin:6mm 0 2.4mm!important}
+.pg>figure,.pg>.fig{margin:3.4mm 0 4.6mm!important}
+.pg.pg>:first-child{margin-top:0!important}
+.pg .gll.tg,.pg .abl.tg{line-height:1.36!important}
+.pg .gll.tg .ge,.pg .abl.tg .ge{margin-bottom:.9mm!important}
+.pg .gll.tg .lt,.pg .abl.tg .lt{margin:2.2mm 0 1.2mm!important}
+
+/* instrument cards of the OSCE spotters as in the app (owner, 5 Dec 2026: the app keeps its full text in this design): picture, name with the
+   Arabic name under it, use; four or three to a row */
+.spots{display:grid;grid-template-columns:repeat(3,1fr);gap:2.2mm;margin:2mm 0}
+.spots.four{grid-template-columns:repeat(4,1fr)}
+.spots.two{grid-template-columns:1fr 1fr}
+.spot{border:.25mm solid var(--ch-line);border-radius:1.6mm;overflow:hidden;background:#fff;display:flex;flex-direction:column;break-inside:avoid}
+.spot .photo{margin:0!important;border:0;border-bottom:.25mm solid var(--ch-line2);border-radius:0;width:auto!important;max-width:none!important}
+.spot .photo img{display:block;width:100%!important;max-width:100%;height:auto}
+.spot .photo .cap{display:none}
+.spot .nm{font-weight:700;color:var(--ch-dark);font-size:8.6pt;padding:1.2mm 2mm 0;line-height:1.22}
+.spot .nm .ar{display:block;font-weight:400;font-size:8.2pt;color:#57534e}
+.spot .us{font-size:8pt;line-height:1.38;padding:.6mm 2mm 1.6mm}

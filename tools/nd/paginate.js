@@ -1,0 +1,268 @@
+// Print book: our own page maker (owner, 29 Nov 2026: «a main title starts at the end of a page, some information starts on a new page as
+// one line»; Chrome's own page breaking ignored «keep this sentence with the table», and every rule moved the blank space elsewhere).
+// Runs inside the page (render.js). Every chapter becomes .pg sheets of exactly one A4 text area. Blocks are placed in order:
+//  · a paragraph that does not fit is cut between lines (at least 2 lines on each side), a list between items, a table between rows
+//    (header repeated), a long box between its parts (its title and at least 2 rows / lines stay together);
+//  · topic bands, section titles and a short sentence that introduces a table or list go with the start of what follows; a topic band
+//    needs MINTOPIC of room under it, otherwise it opens the next page;
+//  · a picture, drawing, short box or box pair that does not fit lets the following paragraphs fill the page first and opens the next page
+//    (never past a section title); a picture a little too tall is made up to 25 % smaller instead; two paired boxes may come apart;
+//  · what is still left at the foot of a page is shared out between the blocks of that page (at most SPREAD each), so pages end level.
+window.paginate = function () {
+  const MM = 96 / 25.4, H = Math.floor(262.6 * MM), MINTOPIC = 70 * MM, SPREAD = 1.5 * MM, LXPAGE = 2.5;
+  const sheets = [];
+  const holder = document.createElement('div'); holder.id = 'sheets'; document.body.appendChild(holder);
+  const newPage = (chap) => { const p = document.createElement('div'); p.className = 'pg ' + chap.className; p.setAttribute('style', chap.getAttribute('style') || ''); p.dataset.head = chap.dataset.head || ''; holder.appendChild(p); sheets.push(p); return p; };
+  const used = (pg) => { const l = pg.lastElementChild; if (!l) return 0; return l.getBoundingClientRect().bottom + parseFloat(getComputedStyle(l).marginBottom || 0) - pg.getBoundingClientRect().top; };
+  // the last block's own bottom margin may fall below the foot (it is space, not ink)
+  const fits = (pg) => { const top = pg.getBoundingClientRect().top; let m = 0; for (const c of pg.children) m = Math.max(m, c.getBoundingClientRect().bottom - top); return m <= H + 1; };
+  const isHead = (b) => b.matches('.tt,.tsub,h2,h3,h4');
+  // table.osce = the app's OSCE step tables (the app's full text, owner 5 Dec 2026); the print text has none
+  const isText = (b) => !isHead(b) && b.matches('p,ul,ol,table.t,table.osce,.box.brk,.abl,.gll');
+  const keepNext = (b, nx) => isHead(b) || (!!nx && b.matches('p') && nx.matches('table,ul,ol,.ladder') && b.textContent.length < 260);
+
+  // ---- splitting: returns the part that goes to the next page, or null (nothing is changed then) -------------------------
+  function lines(el) {
+    const r = document.createRange(); r.selectNodeContents(el);
+    const out = [];
+    [...r.getClientRects()].forEach(q => { if (q.height < 2) return; const l = out.find(x => Math.abs(x.top - q.top) < 3); if (l) l.bottom = Math.max(l.bottom, q.bottom); else out.push({ top: q.top, bottom: q.bottom }); });
+    return out.sort((a, b) => a.top - b.top);
+  }
+  function splitText(el, pg) {
+    let ls = lines(el); if (ls.length < 4) return null;
+    const lim = pg.getBoundingClientRect().top + H;
+    let n = ls.filter(l => l.bottom <= lim).length;
+    if (n > ls.length - 2) n = ls.length - 2;
+    if (n < 2) return null;
+    window.scrollBy(0, ls[n].top - 300);              // the line must be on the screen for caretRangeFromPoint
+    ls = lines(el);
+    const c = document.caretRangeFromPoint(el.getBoundingClientRect().left + 1, ls[n].top + 2);
+    if (!c || !el.contains(c.startContainer)) return null;
+    const r = document.createRange(); r.setStart(c.startContainer, c.startOffset); r.setEnd(el, el.childNodes.length);
+    const b = el.cloneNode(false); b.appendChild(r.extractContents());
+    el.classList.add('splitA'); b.classList.add('splitB');
+    if (!fits(pg)) { join(el, b); return null; }
+    return b;
+  }
+  // rows taller than 14 mm on average (Pediatrics tables hold lists in their cells): one row on each side is enough
+  const tallRows = rows => rows.length > 1 && (rows[rows.length - 1].getBoundingClientRect().bottom - rows[0].getBoundingClientRect().top) / rows.length > 14 * MM;
+  function splitRows(rows, pg, make) {
+    const m = tallRows(rows) ? 1 : 2;
+    if (rows.length < 2 * m) return null;
+    const lim = pg.getBoundingClientRect().top + H;
+    let k = rows.length;
+    while (k > 0 && rows[k - 1].getBoundingClientRect().bottom > lim) k--;
+    if (rows.length - k < m) k = rows.length - m;
+    if (k < m) return null;
+    return make(rows.slice(k));
+  }
+  function split(b, pg) {
+    let out = null;
+    if (b.matches('p')) return splitText(b, pg);
+    if (b.matches('.abl,.gll')) return null;      // laid out by columns()
+    if (b.matches('ul,ol')) {
+      const items = [...b.children];
+      out = splitRows(items, pg, rest => { const c = b.cloneNode(false); rest.forEach(x => c.appendChild(x)); if (b.matches('ol')) c.setAttribute('start', (+b.getAttribute('start') || 1) + items.length - rest.length); c.classList.add('splitB'); return c; });
+    } else if (b.matches('table')) {
+      const body = b.tBodies[0]; if (!body) return null;
+      // both parts keep the same column widths (a continued table must look like the same table)
+      if (!b.querySelector(':scope>colgroup')) {
+        const cells = [...(b.tHead ? b.tHead.rows[0] : body.rows[0]).cells];
+        if (cells.every(c => (c.colSpan || 1) === 1)) {
+          const W = b.getBoundingClientRect().width, cg = document.createElement('colgroup');
+          cells.forEach(c => { const col = document.createElement('col'); col.style.width = (100 * c.getBoundingClientRect().width / W).toFixed(2) + '%'; cg.appendChild(col); });
+          b.prepend(cg); b.style.tableLayout = 'fixed';
+        }
+      }
+      out = splitRows([...body.rows], pg, rest => { const c = b.cloneNode(false); const cg = b.querySelector(':scope>colgroup'); if (cg) c.appendChild(cg.cloneNode(true)); if (b.tHead) c.appendChild(b.tHead.cloneNode(true)); const tb = document.createElement('tbody'); rest.forEach(x => tb.appendChild(x)); c.appendChild(tb); c.removeAttribute('data-fl'); return c; });
+    } else if (b.matches('.box')) {
+      const kids = [...b.children], lim = pg.getBoundingClientRect().top + H;
+      let k = kids.length;
+      while (k > 0 && kids[k - 1].getBoundingClientRect().bottom > lim) k--;
+      const c = b.cloneNode(false); c.classList.add('boxcont'); c.classList.remove('brk'); c.removeAttribute('data-fl');
+      // the part cut by the page foot may itself be cut between its rows, items or lines
+      let inner = null;
+      const part = kids[k];
+      if (part && part.getBoundingClientRect().top < lim - 10 * MM) {
+        if (part.matches('.rs')) inner = splitRows([...part.children], pg, rest => { const d = part.cloneNode(false); rest.forEach(x => d.appendChild(x)); return d; });
+        else if (part.matches('p,ul,ol,table')) inner = split(part, pg);
+      }
+      const content = k + (inner ? 1 : 0) - (kids[0] && kids[0].matches('.bh') ? 1 : 0);
+      if (content < 1 || (!inner && k >= kids.length)) { if (inner) join(part, inner); return null; }
+      if (inner) c.appendChild(inner);
+      kids.slice(k + (inner ? 1 : 0)).forEach(x => c.appendChild(x));
+      if (!c.children.length) return null;
+      out = c;
+    }
+    if (out && !fits(pg)) { join(b, out); return null; }
+    return out;
+  }
+  function join(a, b) {     // undo a split
+    if (a.matches('table')) { const tb = a.tBodies[0]; [...b.tBodies[0].rows].forEach(r => tb.appendChild(r)); }
+    else if (a.matches('.box')) {
+      const first = b.firstElementChild, last = a.lastElementChild;
+      if (first && last && first !== last && first.tagName === last.tagName && first.className.replace('splitB', '').trim() === last.className.replace('splitA', '').trim() && first.matches('.rs,ul,ol,p,table')) { join(last, first); }
+      while (b.firstChild) a.appendChild(b.firstChild);
+    } else { while (b.firstChild) a.appendChild(b.firstChild); a.normalize(); a.classList.remove('splitA'); }
+    b.remove();
+  }
+  // the book's Abbreviations and Glossary (two columns each): columns laid out here, entry by entry (owner, 2 Dec 2026). CSS columns
+  // lost entries when Chrome printed them inside a fixed page. A page that is not the list's last fills its columns to the foot one after
+  // the other; a letter heading never ends a column; the list's last page uses the lowest column height that still holds its entries,
+  // so its columns end about level.
+  function columns(b, room) {
+    const kids = [...b.children]; kids.forEach(k => k.remove());
+    const wrap = document.createElement('div'); wrap.className = 'lcs';
+    const cols = [...Array(2)].map(() => { const c = document.createElement('div'); c.className = 'lc'; wrap.appendChild(c); return c; });
+    b.appendChild(wrap);
+    // the height of a column's entries (the columns are stretched to the tallest one for their dividing lines)
+    const h = c => { const l = c.lastElementChild; return l ? l.getBoundingClientRect().bottom - c.getBoundingClientRect().top : 0; };
+    const fill = T => {
+      cols.forEach(c => c.replaceChildren());
+      let i = 0;
+      for (const col of cols) {
+        while (i < kids.length) { col.appendChild(kids[i]); if (h(col) > T) { kids[i].remove(); break; } i++; }
+        while (col.lastElementChild && col.lastElementChild.matches('.lt')) { col.lastElementChild.remove(); i--; }
+      }
+      return i;
+    };
+    const i = fill(room);
+    if (i < kids.length) { const rest = b.cloneNode(false); kids.slice(i).forEach(k => rest.appendChild(k)); return rest; }
+    let lo = 0, hi = room;
+    for (let n = 0; n < 16; n++) { const m = (lo + hi) / 2; if (fill(m) >= kids.length) hi = m; else lo = m; }
+    fill(hi);
+    return null;
+  }
+  // the least of a block that must come right after a title
+  function minStart(b) {
+    const t = b.getBoundingClientRect().top;
+    let h = b.getBoundingClientRect().height;
+    if (b.matches('p')) { const ls = lines(b); if (ls.length >= 4) h = ls[1].bottom - t; }
+    else if (b.matches('ul,ol') && b.children.length >= 4) h = b.children[1].getBoundingClientRect().bottom - t;
+    else if (b.matches('table') && b.tBodies[0] && b.tBodies[0].rows.length >= 2 && tallRows([...b.tBodies[0].rows])) h = b.tBodies[0].rows[0].getBoundingClientRect().bottom - t;
+    else if (b.matches('table') && b.tBodies[0] && b.tBodies[0].rows.length >= 4) h = b.tBodies[0].rows[1].getBoundingClientRect().bottom - t;
+    else if (b.matches('.abl,.gll')) h = Math.min(h, 30 * MM);
+    else if (b.matches('.box') && b.children.length >= 3) h = b.children[Math.min(2, b.children.length - 1)].getBoundingClientRect().bottom - t;
+    return h;
+  }
+  function blocksOf(chap) {
+    const out = [], tight = window.__tight || [], loose = window.__loose || {};
+    const walk = (el, tp) => [...el.children].forEach(c => {
+      let t2 = tp;
+      if (c.matches('article.topic')) { const s = c.querySelector('.tt span'); t2 = s ? s.textContent.trim() : tp; }
+      if (c.matches('article.topic,section.sec,.fwrap,div.xsec,div.xrow,div.two,.unpair,.tb,.endm')) walk(c, t2);
+      else { if (t2) { c.dataset.tp = t2; if (tight.includes(t2)) c.classList.add('tg'); if (loose[t2]) c.style.setProperty('--lx', loose[t2]); } out.push(c); }
+    });
+    // the book's Abbreviations and Glossary are not topics (they are never set tighter or looser)
+    walk(chap, '');
+    return out;
+  }
+  function spread(pg) {
+    const kids = [...pg.children]; if (kids.length < 3) return;
+    const left = H - used(pg); if (left <= 2) return;
+    const each = Math.min(SPREAD, left / (kids.length - 1));
+    const base = kids.map(k => parseFloat(getComputedStyle(k).marginTop) || 0);
+    const set = d => kids.slice(1).forEach((k, i) => k.style.setProperty('margin-top', (base[i + 1] + d) + 'px', 'important'));
+    let d = each; set(d);
+    for (let n = 0; n < 60 && !fits(pg); n++) { d -= 0.5; set(d); }
+  }
+  function shrink(b, room) {
+    const h = b.getBoundingClientRect().height; if (h <= room) return true;
+    const k = room / h; if (k < 0.75) return false;
+    b.querySelectorAll('.lbw').forEach(x => { x.style.width = (parseFloat(x.style.width) * k) + 'mm'; x.style.height = (parseFloat(x.style.height) * k) + 'mm'; });
+    const sv = b.matches('.fig') && b.querySelector(':scope>svg'); if (sv) sv.style.width = (sv.getBoundingClientRect().width * k) + 'px';
+    return true;
+  }
+
+  document.querySelectorAll('section.chap').forEach(chap => {
+    const cov = chap.querySelector('.cov');
+    if (cov) newPage(chap).appendChild(cov);
+    const bl = blocksOf(chap);
+    let pg = newPage(chap);
+    const D = window.__dbg ? (...a) => window.__dbg.push(a.join(' ')) : () => {};
+    const nm = b => (b.tagName + '.' + b.className + ' ' + (b.textContent || '').trim().slice(0, 40)).replace(/\s+/g, ' ');
+    const turn = (why) => { D('TURN', sheets.length, why || '', 'used', Math.round(used(pg))); pg.dataset.mid = '1'; pg = newPage(chap); };     // filled and spread when every page is made
+    // the block that opens the next page takes along the titles (and introducing sentence) left at the foot of this one
+    const turnFor = () => {
+      const tail = []; let l = pg.lastElementChild;
+      while (l && l.dataset.keep === '1') { tail.unshift(l); l = l.previousElementSibling; }
+      if (tail.length && tail.length < pg.children.length) { tail.forEach(x => x.remove()); turn(); tail.forEach(x => pg.appendChild(x)); }
+      else turn();
+    };
+    let i = 0, guard = 0;
+    while (i < bl.length && guard++ < 5000) {
+      const b = bl[i];
+      if (keepNext(b, bl[i + 1])) {
+        let j = i; while (j < bl.length && keepNext(bl[j], bl[j + 1])) j++;
+        if (b.matches('.tt') && pg.children.length) pg = newPage(chap);     // every topic starts on a new page (owner, 29 Nov 2026)
+        const chain = bl.slice(i, j), next = bl[j], before = pg.children.length;
+        chain.forEach(c => pg.appendChild(c));
+        let ok = fits(pg);
+        if (ok && b.matches('.tt') && before && H - used(pg) < MINTOPIC) ok = false;
+        if (ok && next && next.matches('.pair')) {       // a box pair after a title: the two boxes go one under the other when the pair does not fit
+          pg.appendChild(next); const fitsPair = fits(pg); next.remove();
+          if (!fitsPair) { chain.forEach(c => c.remove()); const kids = [...next.children]; kids.forEach(k => k.classList.add('brk')); bl.splice(j, 1, ...kids); continue; }
+        }
+        if (ok && next) {                                // the next block fits whole, or at least its first part (2 lines, rows or items)
+          const u0 = used(pg); pg.appendChild(next);
+          ok = fits(pg) || (isText(next) && u0 + parseFloat(getComputedStyle(next).marginTop || 0) + minStart(next) <= H - 2);
+          next.remove();
+        }
+        if (!ok && before) { chain.forEach(c => c.remove()); turn('chain ' + nm(b) + ' next ' + (next ? nm(next) : '')); chain.forEach(c => pg.appendChild(c)); }
+        chain.forEach(c => { c.dataset.keep = '1'; });
+        i = j; continue;
+      }
+      if (b.matches('.abl,.gll')) {
+        pg.appendChild(b);
+        const room = H - (b.getBoundingClientRect().top - pg.getBoundingClientRect().top) - 2;
+        if (room < 25 * MM && pg.children.length > 1) { b.remove(); turnFor(); continue; }
+        const rest = columns(b, room);
+        if (rest) { turn(); bl[i] = rest; continue; }
+        i++; continue;
+      }
+      pg.appendChild(b);
+      if (fits(pg)) { i++; continue; }
+      if (pg.children.length === 1) { i++; continue; }                 // taller than a page by itself
+      if (isText(b)) { const rest = split(b, pg); if (rest) { turn(); bl[i] = rest; continue; } }
+      b.remove();
+      const room = H - used(pg);
+      if (b.matches('.pair')) { const kids = [...b.children]; kids.forEach(k => k.classList.add('brk')); bl.splice(i, 1, ...kids); continue; }
+      if (b.matches('figure,.fig') && shrink(b, room - 3 * MM)) { pg.appendChild(b); if (fits(pg)) { i++; continue; } b.remove(); }
+      // following paragraphs fill this page first; the piece opens the next page
+      if (!isText(b) && room > 20 * MM) {          // only paragraphs, lists and tables move up past a picture or a short box
+        let k = i + 1, done = false;
+        while (k < bl.length && bl[k].matches('p,ul,ol,table.t,table.osce') && !keepNext(bl[k], bl[k + 1])) {
+          pg.appendChild(bl[k]);
+          if (fits(pg)) { k++; continue; }
+          const rest = split(bl[k], pg);
+          if (rest) { const moved = bl.slice(i + 1, k + 1); bl.splice(i, k - i + 1, ...moved, b, rest); i += moved.length; done = true; break; }
+          bl[k].remove(); break;
+        }
+        if (!done && k > i + 1) { const moved = bl.slice(i + 1, k); bl.splice(i, k - i, ...moved, b); i += moved.length; done = true; }
+        if (done) { turn(); continue; }
+      }
+      // a box may continue on the next page when a good part of it fits here
+      if (b.matches('.box') && room > 28 * MM) { pg.appendChild(b); const rest = split(b, pg); if (rest) { turn(); bl[i] = rest; continue; } b.remove(); }
+      D('turnFor', nm(b), 'room', Math.round(room));
+      turnFor();
+    }
+  });
+  document.querySelectorAll('section.chap').forEach(c => c.remove());
+  const last = {}, count = {};
+  sheets.forEach(s => { const tps = new Set([...s.children].map(c => c.dataset.tp).filter(Boolean));
+    tps.forEach(tp => { last[tp] = Math.round(100 * used(s) / H); count[tp] = (count[tp] || 0) + 1; }); });
+  window.__topicEnds = Object.keys(last).map(tp => ({ tp, pages: count[tp], fill: last[tp] }));
+  // the room left on a page goes into the text first (line spacing, a little paragraph, list and table-row spacing: --px, owner, 1 Dec 2026:
+  // «why is the text forced up there, small and congested, while there is empty space»), then a little between the blocks (at most
+  // SPREAD each: the owner finds big gaps between boxes and under titles annoying)
+  sheets.forEach(pg => {
+    if (!pg.querySelector('.cov,.gll,.abl') && pg.children.length) {
+      const kids = [...pg.children];
+      const set = d => kids.forEach(k => k.style.setProperty('--px', d));
+      let lo = 0, hi = LXPAGE;
+      set(hi); if (!fits(pg)) { for (let n = 0; n < 8; n++) { const m = (lo + hi) / 2; set(m); if (fits(pg)) lo = m; else hi = m; } set(lo); }
+    }
+    if (pg.dataset.mid) spread(pg);
+  });
+  return sheets.length;
+};

@@ -452,3 +452,26 @@ https://srg.studentmasterreview.com and https://ped.studentmasterreview.com (Wor
   when a book comes forward and `{smr:'hide'}` when it leaves the screen; the end script of each book's src/shell.html calls
   `window.__smrSync()` (= syncNow: fetch the other devices' changes, upload what is not online) on both. Opening or closing the app itself
   already synced (start, visibilitychange, pagehide).
+
+## The book in the Obstetrics design, and a full review (owner, 8 Dec 2026: «the pediatric book has a lot of mistakes and wrong use of language … check word by word and page by page … change text and design to the new Obstetrics design, keep pictures and every chapter's colours, fix page size and empty spaces»)
+- **Design pipeline (tools/nd, same as obstetrics-master-review/tools/print):** `python3 tools/nd/build.py [chapters]` reads content/topics/<id>.html
+  (side column ignored on the pages; it stays the source of the Rapid Review; numt rows become a Key numbers box at the topic's end) and writes
+  build/nd/pd.html in the print markup (chapter cover with picture and topic list, topic title bar, numbered sections «N.M.k», boxes with a
+  coloured title band, figures «Figure N.M.k» with one caption, every chapter in its own colours). The old side-by-side wrappers (`div.two`,
+  plain `<div>`) are unwrapped so every paragraph, list and table can break between pages. `node tools/nd/pages.js` lays it on A4 pages
+  (tools/nd/paginate.js: tall-row tables may break with one row on each side) → build/nd/pages.json; `python3 tools/nd/to_app.py` makes app
+  pages (content/nd/pages.json, content/nd/nd.css: classes prefixed q-, styles scoped to .ppx, fonts PInter/PSrc/PCairo subset to
+  content/img/fonts/pp-*.woff2). build.py uses content/nd for every chapter in it (`PRR_ND=0` builds the old layout): pages
+  `<section class="page pp cN"><div class="ppx">`, page numbers and the cover's topic pages filled in, meta pages `kv: 'n'`.
+  Full flow: `python3 tools/nd/build.py && node tools/nd/pages.js && python3 tools/nd/to_app.py && python3 build.py && node tools/fill.js && python3 build.py`.
+- **Saved work carried over:** page keys of new-design pages are `<topic>~n:<k>` (app.js `pgGroup`); old highlights are found again by their
+  words in the same topic (reanchorHL), old page marks are carried over once in proportion (content/nd/kvold.json = pages per topic of the
+  old layout, made once from the live build of 8 Dec 2026; never regenerate it), the last page read maps proportionally (lastPage).
+  Tap meanings and topic links work on these pages (app.js TSKIP / skipNode skip .q-rh .q-rf .q-tt .q-cov .q-fn .q-sn; once per .q-box/.q-sec).
+- **Review, chapter by chapter:** every line of the topic (main and side column), its flashcards, questions and content/rr card is read;
+  medical errors corrected to the current guideline (named only), casual or unclear wording rewritten in formal textbook English.
+  A reworded question stem keeps its old record key in "id" (app.js qid); cards keep their key in field 5.
+  Chapter 1 done (8 Dec 2026): egg allergy no bar to MMR or influenza vaccine (only yellow fever), observation after anaphylaxis 6 h (12 h after
+  two doses, RCUK 2021), chromosomal microarray for unexplained global delay, congenital toxoplasmosis = diffuse calcification with hydrocephalus,
+  "Skull and bone disorders" (not "thick skull") for achondroplasia/OI, acute kidney injury wording, small wording fixes.
+  Preview (this account): https://claude.ai/artifact/K1L6WC1PFcDdjo9EthoCMy (build/ndtest/review.html via `PRR_REVIEW=1 SRR_OUT=build/ndtest python3 build.py`).
