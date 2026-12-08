@@ -13,7 +13,7 @@
  ["Convulsions", "What does weakness of one limb after a fit mean?", "Todd's paresis, which shows that the seizure was focal.", 3, "1vuafkd"],
  ["Convulsions", "How is a simple febrile convulsion defined?", "A generalised seizure lasting less than 15 minutes, once in 24 hours, at 6 months to 5 years of age, with full recovery.", 1, "qnbb5r"],
  ["Convulsions", "What makes a febrile convulsion complex?", "A focal onset, a duration of 15 minutes or more, or recurrence within 24 hours.", 2, "13xty3w"],
- ["Convulsions", "A child under 12 months has fever and a convulsion. What is the next step?", "A lumbar puncture, because the signs of meningitis are unreliable at this age.", 3, "90rcqj"],
+ ["Convulsions", "A child under 12 months has fever and a convulsion. What is the next step?", "A lumbar puncture is strongly considered, because the signs of meningitis are unreliable at this age.", 3, "90rcqj"],
  ["Bleeding", "What does bleeding into the skin and mucosa suggest?", "A disorder of the platelets or the vessels.", 2, "126hdwg"],
  ["Bleeding", "What does bleeding into joints and muscles suggest?", "A clotting factor disorder (haemophilia).", 2, "1pyrisy"],
  ["Bleeding", "A well child has petechiae 2 weeks after a viral illness. What is the likely diagnosis?", "Immune thrombocytopenia (ITP).", 2, "1xu8y75"],
@@ -28,5 +28,5 @@
  ["Red urine", "A child passes red urine at the end of urination after swimming in canals. What is the cause and the treatment?", "Urinary schistosomiasis, treated with praziquantel.", 2, "1jfw7eg"],
  ["Red urine", "What causes dark urine after eating fava beans?", "Haemoglobinuria from G6PD deficiency.", 2, "1kuf6kr"],
  ["Joints", "What causes a migrating arthritis of the large joints after a sore throat?", "Acute rheumatic fever.", 2, "1gg3a8b"],
- ["Joints", "What is the secondary prophylaxis of rheumatic fever?", "Benzathine penicillin intramuscularly every 4 weeks.", 1, "xq3esd"]
+ ["Joints", "What is the secondary prophylaxis of rheumatic fever?", "Benzathine penicillin intramuscularly every 4 weeks (every 3 weeks in high-risk patients).", 1, "xq3esd"]
 ]
