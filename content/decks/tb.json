@@ -19,7 +19,7 @@
  ["Treatment", "Which side effect of rifampicin is harmless?", "Orange urine and tears.", 1, "zvol70"],
  ["Treatment", "What is the side effect of ethambutol?", "Optic neuritis.", 1, "1kt959o"],
  ["Prevention", "What does BCG protect against?", "Tuberculous meningitis and miliary tuberculosis in young children.", 1, "1agfuz8"],
- ["Prevention", "What are the options for tuberculosis preventive treatment?", "3 months of isoniazid and rifampicin (3HR) or 6 months of isoniazid (6H).", 2, "fyklx3"],
+ ["Prevention", "What are the options for tuberculosis preventive treatment?", "3 months of isoniazid and rifampicin (3HR), 6 months of isoniazid (6H), or 3 months of weekly isoniazid and rifapentine (3HP) from 2 years of age.", 2, "fyklx3"],
  ["Prevention", "What must be done before tuberculosis preventive treatment is given?", "Active tuberculosis must be excluded.", 3, "n02xl2"],
  ["Prevention", "Which children with tuberculosis must be tested for HIV?", "Every child with tuberculosis.", 1, "1wmy688"]
 ]

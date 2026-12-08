@@ -10,8 +10,8 @@
 "Fever ≥ <b>38 °C</b> · FUO: fever > 2–3 weeks with no cause after 1 week of tests"
 ],
 [
-"Danger signs (IMCI)",
-"Cannot drink or breastfeed · vomits everything · convulsions · lethargic or unconscious · stiff neck"
+"Very severe febrile disease (IMCI)",
+"Any general danger sign (cannot drink or breastfeed · vomits everything · convulsions · lethargic or unconscious) or a stiff neck"
 ],
 [
 "Assessment",
@@ -27,7 +27,7 @@
 ],
 [
 "Monitoring",
-"Reassess the child, not the thermometer: activity, feeding, perfusion · a well-looking child after paracetamol is reassuring"
+"Reassess the child, not the thermometer: activity, feeding, perfusion · the response to paracetamol does not separate serious from minor illness"
 ]
 ],
 "trap": "<b>Aspirin</b> is not used for fever (Reye syndrome) · fever + hepatosplenomegaly + pancytopenia in an endemic area → <b>kala-azar</b> (and leukaemia) · do not give steroids \"to bring the fever down\""
