@@ -1,6 +1,6 @@
 [
  ["Infective endocarditis", "What is needed for infective endocarditis to develop?", "An abnormal heart together with bacteraemia.", 1, "lmbn18"],
- ["Infective endocarditis", "What is the commonest organism of infective endocarditis?", "Streptococcus viridans.", 1, "1107bs8"],
+ ["Infective endocarditis", "What is the commonest organism of infective endocarditis?", "Viridans streptococci (from the mouth).", 1, "1107bs8"],
  ["Infective endocarditis", "Which organisms cause endocarditis after cardiac surgery or central lines?", "Staphylococcus aureus or Staphylococcus epidermidis.", 2, "1b0dgmz"],
  ["Infective endocarditis", "What is the commonest sign of infective endocarditis?", "Prolonged fever.", 1, "1664djs"],
  ["Infective endocarditis", "What are Osler nodes?", "Tender nodules on the finger pads.", 1, "vimxeh"],
@@ -11,7 +11,7 @@
  ["Infective endocarditis", "Which imaging is done in infective endocarditis?", "Echocardiography, to look for vegetations.", 1, "1m56lg0"],
  ["Infective endocarditis", "What are the Duke major criteria?", "A typical organism in 2 blood cultures, and a vegetation or abscess on echocardiography.", 2, "14fms3o"],
  ["Infective endocarditis", "When is infective endocarditis definite by the Duke criteria?", "With 2 major criteria, 1 major and 3 minor criteria, or 5 minor criteria.", 2, "6py2f3"],
- ["Infective endocarditis", "Which antibiotics are given empirically for infective endocarditis?", "Benzylpenicillin and gentamicin, with cloxacillin if needed.", 2, "1v0mice"],
+ ["Infective endocarditis", "Which antibiotics are given empirically for infective endocarditis?", "Ampicillin, cloxacillin and gentamicin (ESC 2023), changed to the culture result; vancomycin and gentamicin if there is prosthetic material or MRSA.", 2, "1v0mice"],
  ["Infective endocarditis", "For how long are intravenous antibiotics given?", "4–6 weeks.", 1, "u4vn0q"],
  ["Infective endocarditis", "What are the indications for surgery in infective endocarditis?", "Uncontrolled heart failure, an abscess, emboli with a large vegetation, and fungal endocarditis.", 3, "4szmsz"],
  ["Infective endocarditis", "What is the best prevention of infective endocarditis?", "Good dental hygiene.", 2, "9qo9m6"],
