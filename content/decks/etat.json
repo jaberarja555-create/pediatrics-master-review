@@ -7,7 +7,7 @@
  ["Emergency", "Which AVPU level means coma?", "Responds only to pain (P), or unresponsive (U).", 2, "12o05kl"],
  ["Priority", "Which baby is a \"tiny baby\" priority sign?", "Any infant under 2 months of age.", 1, "1nwrmzt"],
  ["Priority", "Give examples of priority signs.", "Trauma, pallor, poisoning, severe pain, burns, oedema and visible wasting.", 1, "jopdc"],
- ["Treatment", "What fluid bolus is given for shock in a child without severe malnutrition?", "10–20 ml/kg of a crystalloid.", 2, "or7tsh"],
+ ["Treatment", "What fluid bolus is given for shock in a child without severe malnutrition?", "10–20 ml/kg of an isotonic crystalloid over 30–60 minutes, then reassess (WHO 2016).", 2, "or7tsh"],
  ["Treatment", "What fluid is given for shock in severe acute malnutrition?", "15 ml/kg over 1 hour.", 2, "1qflom5"],
  ["Treatment", "What dose of dextrose is given for hypoglycaemia?", "10% dextrose 5 ml/kg.", 1, "1cryv8o"],
  ["Treatment", "What is given to a convulsing child?", "Rectal diazepam 0.5 mg/kg.", 1, "1it4osp"],
