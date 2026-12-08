@@ -11,7 +11,7 @@
 ],
 [
 "Diagnosis",
-"Fasting glucose <b>≥ 7.0</b> · random ≥ 11.1 with symptoms · HbA1c ≥ 6.5% · DKA: glucose > 11, <b>pH < 7.3</b> or HCO3 < 15, ketones"
+"Fasting glucose <b>≥ 7.0</b> · random ≥ 11.1 with symptoms · HbA1c ≥ 6.5% · DKA: glucose > 11, <b>pH < 7.3</b> or HCO3 < 18, ketones"
 ],
 [
 "Insulin",
@@ -19,11 +19,11 @@
 ],
 [
 "DKA treatment",
-"Shock only: 10 ml/kg bolus · deficit over <b>48 h</b> · <b>insulin 0.05–0.1 U/kg/h</b> after 1 h of fluids · <b>KCl 40 mmol/L</b> · add dextrose when glucose <b>< 14–17</b>"
+"Shock only: 10 ml/kg bolus · deficit over <b>48 h</b> · <b>insulin 0.05–0.1 U/kg/h</b> 1–2 h after fluids start · <b>KCl 40 mmol/L</b> · add dextrose when glucose <b>< 14–17</b>"
 ],
 [
 "Monitoring DKA",
-"Hourly glucose, neuro obs · electrolytes 2–4-hourly · glucose fall 3–5 mmol/L/h · acidosis clears slower than glucose"
+"Hourly glucose, neuro obs · electrolytes 2–4-hourly · glucose fall 2–5 mmol/L/h · acidosis clears slower than glucose"
 ],
 [
 "Complications",
