@@ -261,9 +261,11 @@ def build(chs):
         h = ['<section class="chap c%d" style="%s" data-head="Chapter %d · %s">' % (ch['no'], palette(ch['color']), ch['no'], html.escape(name))]
         pic = 'chcover_%d.jpg' % ch['no']
         many = len(tps) > 5
+        poster = ch.get('poster') and os.path.exists(os.path.join(CONTENT, 'img', ch['poster']))   # the owner's poster opens the chapter (build.py)
         cpic = ('<div class="cpic"><img src="%s%s" alt=""></div>' % (IMG, pic) if os.path.exists(os.path.join(CONTENT, 'img', pic))
                 else '<div class="cpic cnum"><b>%d</b></div>' % ch['no'])
-        h.append('<section class="cov"%s><div class="ctop"><img src="%s" alt=""><div><b>%s Master Review</b><span>%s · %s</span></div></div>'
+        if not poster:
+          h.append('<section class="cov"%s><div class="ctop"><img src="%s" alt=""><div><b>%s Master Review</b><span>%s · %s</span></div></div>'
                  '<div class="cno">Chapter %d</div><h1>%s</h1>%s<div class="cin"><h3>In this chapter</h3><ol>%s</ol></div>'
                  '<div class="cbot"><span>%s Master Review</span><span>Chapter %d</span></div></section>' % (
                      ' style="--cc:2"' if many else '', logo, book['subject'], book['series'], book['edition'], ch['no'], html.escape(name), cpic,

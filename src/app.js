@@ -312,7 +312,7 @@ var XR=META.xref||[],TNO=META.tnos||{};
 function reEsc(x){return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
 var xrMap={};XR.forEach(function(x){xrMap[x[0].toLowerCase()]=x});
 var xrRe=XR.length?new RegExp('(^|[^A-Za-z0-9])('+XR.map(function(x){return x[0]}).sort(function(a,b){return b.length-a.length}).map(reEsc).join('|')+')(?![A-Za-z0-9])','gi'):null;
-var noRe=/\((?:see )?(\d{1,2}\.\d)\)/g;
+var noRe=/\((?:see )?(\d{1,2}\.\d{1,2})\)/g;
 function skipNode(n){return n.parentNode.closest('svg,a,abbr,mark,h1,.kicker,.hdr,.toc-h,button,.xr,.q-rh,.q-rf,.q-tt,.q-cov,.q-fn,.q-sn')}
 function decorate(i){var pw=wraps[i];if(!pw||pw.dataset.dec)return;if(!pw.dataset.r){renderPage(i,1);if(pw.dataset.dec)return}pw.dataset.dec='1';
   var p=PAGES[i],sec=pw.querySelector('section.page');if(!sec)return;

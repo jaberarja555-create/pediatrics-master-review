@@ -824,6 +824,10 @@ def build():
                 paged.append(('rrcover', ch, pno))
                 pno += 1
         if key.startswith('ch') and ch['no'] in ND_CH:
+            if ch.get('poster') and (CONTENT / 'img' / ch['poster']).exists():   # the owner's poster opens the chapter (no design cover then)
+                ch['_cover'] = pno
+                paged.append(('poster', ch, pno))
+                pno += 1
             for p in ND:
                 if p['ch'] != ch['no']:
                     continue
