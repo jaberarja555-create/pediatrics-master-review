@@ -336,6 +336,21 @@ ol.steps>li::marker{font:800 9.6pt Inter,'Cairo',sans-serif;color:var(--tb)}
 .pg>.pr>.prt>:first-child{margin-top:0!important}
 .pg>.pr>.prt>:last-child{margin-bottom:0!important}
 .pg>.pr{margin:3.4mm 0 4.6mm!important}
+/* a pair whose text goes on under it at the full width (tools/nd/paginate.js fitPair): the two parts join, the text ends at the pair's foot */
+.pg>.pr.prc{margin-bottom:0!important}
+.pg>.pr>.prt>table.t:last-child,.pg>.pr>.prt>.box:last-child{margin-bottom:0!important}
+.pg>.pr>.prt>table.t:first-child,.pg>.pr>.prt>.box:first-child{margin-top:0!important}
+.pr.prc>.prt{align-self:end}
+.pg>.pr.prc+ul,.pg>.pr.prc+ol{margin-top:calc(2pt + .6pt*var(--px,0))!important}
+.pg>.pr.prc+p,.pg>.pr.prc+.box{margin-top:2.4mm!important}
+.pg>.pr.prc+table.t.wrapB{margin-top:0!important;border-top:0!important}
+table.t.wrapA tr:last-child td{border-bottom:.55pt solid #a9bccf!important}
+table.t.wrapB tr:first-child td{border-top:0!important}
+table.t.wrapB{table-layout:auto}
+/* two pictures of a pair side by side (when the text is short for them one under the other) */
+.pr.prow>.prp{flex-direction:row;align-items:flex-start;gap:4mm}
+.pr.prow>.prp>figure{flex:none}
+.pr.prow>.prp figure .fps{flex-direction:row}
 """
 
 if __name__ == '__main__':

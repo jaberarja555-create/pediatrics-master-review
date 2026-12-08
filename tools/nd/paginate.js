@@ -74,7 +74,7 @@ window.paginate = function () {
           b.prepend(cg); b.style.tableLayout = 'fixed';
         }
       }
-      out = splitRows([...body.rows], pg, rest => { const c = b.cloneNode(false); const cg = b.querySelector(':scope>colgroup'); if (cg) c.appendChild(cg.cloneNode(true)); if (b.tHead) c.appendChild(b.tHead.cloneNode(true)); const tb = document.createElement('tbody'); rest.forEach(x => tb.appendChild(x)); c.appendChild(tb); c.removeAttribute('data-fl'); return c; });
+      out = splitRows([...body.rows], pg, rest => { const c = b.cloneNode(false); c._head = b._head; const cg = b.querySelector(':scope>colgroup'); if (cg) c.appendChild(cg.cloneNode(true)); if (b.tHead) c.appendChild(b.tHead.cloneNode(true)); const tb = document.createElement('tbody'); rest.forEach(x => tb.appendChild(x)); c.appendChild(tb); c.removeAttribute('data-fl'); return c; });
     } else if (b.matches('.box')) {
       const kids = [...b.children], lim = pg.getBoundingClientRect().top + H;
       let k = kids.length;
@@ -210,16 +210,142 @@ window.paginate = function () {
       const pc = b.querySelector(':scope>.prp'), tc = b.querySelector(':scope>.prt');
       if (!pc || !tc || pc.getBoundingClientRect().height <= tc.getBoundingClientRect().height + 1) return false;
       const k2 = Math.max(room - 1, tc.getBoundingClientRect().height) / pc.getBoundingClientRect().height; if (k2 < 0.75 || k2 >= 1) return false;
-      b.querySelectorAll('.prp .fp, .prp .lbw').forEach(x => { if (!x.style.width) return; x.style.width = (parseFloat(x.style.width) * k2) + 'mm'; x.style.height = (parseFloat(x.style.height) * k2) + 'mm'; });
+      picScale(b, (+b.dataset.s || 1) * k2);
       return true;
     }
     const h = b.getBoundingClientRect().height; if (h <= room) return true;
     const k = room / h; if (k < 0.75) return false;
-    b.querySelectorAll('.lbw').forEach(x => { x.style.width = (parseFloat(x.style.width) * k) + 'mm'; x.style.height = (parseFloat(x.style.height) * k) + 'mm'; });
+    b.querySelectorAll('.lbw, .fp').forEach(x => { if (!/mm/.test(x.style.width || '') || (x.parentElement && x.parentElement.closest('.lbw'))) return; x.style.width = (parseFloat(x.style.width) * k) + 'mm'; x.style.height = (parseFloat(x.style.height) * k) + 'mm'; });
     const sv = b.matches('.fig') && b.querySelector(':scope>svg'); if (sv) sv.style.width = (sv.getBoundingClientRect().width * k) + 'px';
     return true;
   }
 
+
+  // ---- a picture beside its text, matched to it (owner, 8 Dec 2026: «Please don't do such bad placing of images»: a picture stood beside
+  // a table twice its height, with an empty column under it). Every pair is measured on a page before the pages are made:
+  //  · the picture is made up to 20 % smaller or 35 % larger (at most 72 × 100 mm), so that picture and text end level;
+  //  · text much taller than the picture is cut where it is as tall as the picture (between blocks, list items or the rows of a
+  //    two-column table); the rest goes on under the pair at the full width (a table goes on with its first column as wide);
+  //  · text much shorter takes the next paragraphs, lists, small tables or boxes of its section beside the picture;
+  //  · a picture that still cannot be matched (beside a wide comparison table) goes under its text, its caption beside it.
+  const PMAXW = 72 * MM, PMAXH = 100 * MM, LEVEL = 6 * MM;
+  const picBoxes = pr => [...pr.querySelectorAll('.prp .fp, .prp .lbw')].filter(x => /mm/.test(x.style.width || '') && !(x.parentElement && x.parentElement.closest('.lbw')));
+  const ncols = t => { const r = t.rows[0]; return r ? [...r.cells].reduce((a, c) => a + (c.colSpan || 1), 0) : 0; };
+  function picScale(pr, s) {
+    const bx = picBoxes(pr); let w = 0;
+    bx.forEach(x => { if (!x.dataset.w0) { x.dataset.w0 = parseFloat(x.style.width); x.dataset.h0 = parseFloat(x.style.height); }
+      x.style.width = (x.dataset.w0 * s).toFixed(2) + 'mm'; x.style.height = (x.dataset.h0 * s).toFixed(2) + 'mm'; w = Math.max(w, x.dataset.w0 * s); });
+    if (pr.classList.contains('prow')) w = bx.reduce((a, x) => a + x.dataset.w0 * s, 0) + 4 * (bx.length - 1);   // pictures side by side
+    pr.style.setProperty('--pw', Math.max(46, w).toFixed(2) + 'mm'); pr.dataset.s = s;
+  }
+  // picture and text of a pair end level: the picture's scale moves within its limits (returns text height − picture height)
+  function level(pr) {
+    const tc = pr.querySelector(':scope>.prt'), pc = pr.querySelector(':scope>.prp');
+    const bx = picBoxes(pr); if (!bx[0].dataset.w0) picScale(pr, 1);
+    const imgH = pr.classList.contains('prow') ? Math.max(...bx.map(x => x.dataset.h0 * MM)) : bx.reduce((a, x) => a + x.dataset.h0 * MM, 0), lo = +pr.dataset.smin, hi = +pr.dataset.smax;
+    let s = +pr.dataset.s || 1;
+    for (let n = 0; n < 6; n++) {
+      picScale(pr, s); const d = tc.getBoundingClientRect().height - pc.getBoundingClientRect().height;
+      if (Math.abs(d) < 0.8 * MM) break;
+      const s2 = Math.min(hi, Math.max(lo, s + d / imgH)); if (Math.abs(s2 - s) < 0.004) break; s = s2;
+    }
+    picScale(pr, s);
+    return tc.getBoundingClientRect().height - pc.getBoundingClientRect().height;
+  }
+  // the places where the text beside a picture can be cut, from the most text kept beside it to the least
+  function cutsOf(tc) {
+    const kids = [...tc.children], out = [];
+    for (let j = kids.length - 1; j >= 0; j--) {
+      const e = kids[j];
+      if (e.matches('ul,ol') && e.children.length >= 2) for (let m = e.children.length - 2; m >= 0; m--) out.push({ el: e, m, j, kind: 'li' });
+      if (e.matches('table.t') && e.tBodies.length === 1 && ncols(e) <= 3 && !e.querySelector('[rowspan]') && e.tBodies[0].rows.length >= 2)
+        for (let m = e.tBodies[0].rows.length - 2; m >= 0; m--) out.push({ el: e, m, j, kind: 'tr' });
+      // never right after a short sentence that introduces the next list or table
+      if (j >= 1 && !(kids[j - 1].matches('p,h3,h4') && (kids[j - 1].matches('h3,h4') || (e.matches('table,ul,ol') && kids[j - 1].textContent.length < 260)))) out.push({ j, kind: 'blk' });
+    }
+    return out;
+  }
+  // applies a cut: the text after it leaves the pair (returned in order); undo() puts it back
+  function applyCut(tc, c) {
+    const kids = [...tc.children];
+    if (c.kind === 'blk') { const rest = kids.slice(c.j); rest.forEach(x => x.remove()); return { rest, undo: () => rest.forEach(x => tc.appendChild(x)) }; }
+    const after = kids.slice(c.j + 1); after.forEach(x => x.remove());
+    const e = c.el, two = e.cloneNode(false);
+    if (c.kind === 'li') {
+      [...e.children].slice(c.m + 1).forEach(x => two.appendChild(x));
+      if (e.matches('ol')) two.setAttribute('start', (parseInt(e.getAttribute('start') || '1', 10) + c.m + 1));
+      return { rest: [two, ...after], undo: () => { [...two.children].forEach(x => e.appendChild(x)); after.forEach(x => tc.appendChild(x)); } };
+    }
+    const tb = document.createElement('tbody'); two.appendChild(tb);
+    [...e.tBodies[0].rows].slice(c.m + 1).forEach(r => tb.appendChild(r));
+    e.classList.add('wrapA'); two.classList.add('wrapB'); if (e.tHead) two._head = e.tHead;   // shown again if the rest opens a page
+    return { rest: [two, ...after], table: [e, two],
+      undo: () => { [...tb.rows].forEach(r => e.tBodies[0].appendChild(r)); e.classList.remove('wrapA'); after.forEach(x => tc.appendChild(x)); } };
+  }
+  function fitPairs() {
+    const tight = window.__tight || [], loose = window.__loose || {};
+    document.querySelectorAll('section.chap').forEach(chap => {
+      const sc = document.createElement('div'); sc.className = 'pg ' + chap.className; sc.setAttribute('style', chap.getAttribute('style') || '');
+      document.body.appendChild(sc);
+      [...chap.querySelectorAll('.pr')].forEach(pr => fitPair(pr, sc, tight, loose));
+      sc.remove();
+    });
+  }
+  function fitPair(pr, sc, tight, loose) {
+    const tc = pr.querySelector(':scope>.prt'), pc = pr.querySelector(':scope>.prp'), bx = picBoxes(pr);
+    if (!tc || !pc || !bx.length || !tc.children.length) return;
+    const art = pr.closest('article.topic'), ts = art && art.querySelector('.tt span'), tp = ts ? ts.textContent.trim() : '';
+    const mark = document.createComment('pr'); pr.before(mark);
+    if (loose[tp]) pr.style.setProperty('--lx', loose[tp]);
+    if (tight.includes(tp)) pr.classList.add('tg');
+    sc.appendChild(pr);
+    picScale(pr, 1);
+    const w0 = Math.max(...bx.map(x => +x.dataset.w0)), h0 = Math.max(...bx.map(x => +x.dataset.h0));
+    pr.dataset.smax = Math.max(1, Math.min(1.35, PMAXW / (w0 * MM), PMAXH / (h0 * MM)));
+    pr.dataset.smin = Math.min(1, Math.max(0.75, 30 / h0));
+    let gap = level(pr), rest = [], table = null;
+    // too little text: the next blocks of the section come beside the picture
+    const pullable = e => e && e.matches('p,ul,ol,.box,table.t') && !e.matches('.tt,.tsub') && !e.querySelector('figure,.fig,img,svg') &&
+      !(e.matches('table.t') && ncols(e) > 3) && !(e.matches('.box') && e.querySelector('table.t') && [...e.querySelectorAll('table.t')].some(t => ncols(t) > 3));
+    while (gap < -LEVEL && pullable(mark.nextElementSibling)) {
+      const e = mark.nextElementSibling; tc.appendChild(e); gap = level(pr);
+      if (gap > LEVEL) break;
+    }
+    // two pictures under each other beside too little text: side by side
+    if (gap < -LEVEL && bx.length >= 2) { pr.classList.add('prow'); const g2 = level(pr); if (Math.abs(g2) < Math.abs(gap)) gap = g2; else { pr.classList.remove('prow'); gap = level(pr); } }
+    if (gap > 10 * MM) {             // too much text: cut it where text and picture end most nearly level (blank under the text counts more)
+      let bestC = null, bestCost = Infinity;
+      for (const c of cutsOf(tc)) {
+        const r = applyCut(tc, c), g = level(pr); r.undo();
+        const cost = g >= 0 ? g : -1.4 * g;
+        if (cost < bestCost - 0.5 * MM) { bestCost = cost; bestC = c; }
+        if (g < -2 * LEVEL) break;  // the next cuts keep even less text
+      }
+      if (bestC && bestCost <= 15 * MM) { const r = applyCut(tc, bestC); rest = r.rest; table = r.table; }
+      gap = level(pr);
+    }
+    if (table) {                    // the table goes on under the pair with its first columns as wide as beside the picture
+      const n = ncols(table[0]), row = [...table[0].rows].find(r => r.cells.length === n);
+      if (row && n > 1) { const cg = document.createElement('colgroup');
+        cg.innerHTML = [...row.cells].slice(0, -1).map(c => '<col style="width:' + (c.getBoundingClientRect().width / MM).toFixed(1) + 'mm">').join('') + '<col>';
+        table[1].prepend(cg); }
+    }
+    const far = Math.abs(gap) > 15 * MM && !(gap < 0 && tc.getBoundingClientRect().height >= 0.55 * pc.getBoundingClientRect().height);
+    if (window.__dbg) window.__dbg.push(['FIT', tp, (pc.querySelector('figcaption') || pc).textContent.trim().slice(0, 40), 'gap', Math.round(gap / MM), 'T', Math.round(tc.getBoundingClientRect().height / MM), 'P', Math.round(pc.getBoundingClientRect().height / MM), 's', (+pr.dataset.s).toFixed(2), 'rest', rest.length, far ? 'FROW' : '', pr.classList.contains('prow') ? 'ROW' : ''].join(' '));
+    mark.replaceWith(pr);
+    let at = pr;
+    rest.forEach(x => { at.after(x); at = x; });
+    if (rest.length) pr.classList.add('prc');
+    if (far) {
+      // still far from level: the text keeps the full width, the picture follows, larger, with its caption beside it
+      picScale(pr, Math.max(1, Math.min(1.7, 100 / w0, 72 / h0)));
+      [...tc.children].forEach(x => pr.before(x));
+      [...pc.children].forEach(f => { f.classList.add('fside'); at.after(f); at = f; });
+      pr.remove();
+    }
+  }
+
+  fitPairs();
   document.querySelectorAll('section.chap').forEach(chap => {
     const cov = chap.querySelector('.cov');
     if (cov) newPage(chap).appendChild(cov);
@@ -238,6 +364,7 @@ window.paginate = function () {
     let i = 0, guard = 0;
     while (i < bl.length && guard++ < 5000) {
       const b = bl[i];
+      if (!pg.children.length && b.matches('table.wrapB') && b._head && !b.tHead) b.insertBefore(b._head.cloneNode(true), b.tBodies[0]);
       if (keepNext(b, bl[i + 1])) {
         let j = i; while (j < bl.length && keepNext(bl[j], bl[j + 1])) j++;
         if (b.matches('.tt') && pg.children.length) pg = newPage(chap);     // every topic starts on a new page (owner, 29 Nov 2026)
@@ -281,9 +408,9 @@ window.paginate = function () {
       const room = H - used(pg);
       if (b.matches('.pair')) { const kids = [...b.children]; kids.forEach(k => k.classList.add('brk')); bl.splice(i, 1, ...kids); continue; }
       if (b.matches('figure,.fig') && shrink(b, room - 3 * MM)) { pg.appendChild(b); if (fits(pg)) { i++; continue; } b.remove(); }
-      if (b.matches('.pr')) { pg.appendChild(b); const st = [...b.querySelectorAll('.prp .fp, .prp .lbw')].map(x => x.getAttribute('style'));
+      if (b.matches('.pr')) { pg.appendChild(b); const s0 = +b.dataset.s || 1;
         if (shrink(b, room - 3 * MM) && fits(pg)) { i++; continue; }
-        b.querySelectorAll('.prp .fp, .prp .lbw').forEach((x, j) => { if (st[j] != null) x.setAttribute('style', st[j]); }); b.remove(); }
+        picScale(b, s0); b.remove(); }
       // following paragraphs fill this page first; the piece opens the next page
       if (!isText(b) && room > 20 * MM) {          // only paragraphs, lists and tables move up past a picture or a short box
         let k = i + 1, done = false;
@@ -319,6 +446,8 @@ window.paginate = function () {
       set(hi); if (!fits(pg)) { for (let n = 0; n < 8; n++) { const m = (lo + hi) / 2; set(m); if (fits(pg)) lo = m; else hi = m; } set(lo); }
     }
     if (pg.dataset.mid) spread(pg);
+    // the page's text spacing has grown: each picture is matched to its text again (never past the foot)
+    pg.querySelectorAll(':scope>.pr').forEach(pr => { if (!pr.dataset.smin) return; const s0 = +pr.dataset.s || 1; level(pr); if (!fits(pg)) picScale(pr, s0); });
   });
   return sheets.length;
 };
