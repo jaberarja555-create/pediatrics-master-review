@@ -127,7 +127,9 @@ def topic_html(t, ch):
             out.append('<section class="sec cont">%s</section>' % body)
         else:
             k += 1
-            out.append('<section class="sec"><h2><span class="sn">%s.%d</span>%s</h2>%s</section>' % (t['no'], k, title, body))
+            # the title in its own span: h2 is a flex row (number tab + title), and the tap meanings the app adds inside it would
+            # otherwise become separate flex items with the spaces around them lost
+            out.append('<section class="sec"><h2><span class="sn">%s.%d</span><span class="ht">%s</span></h2>%s</section>' % (t['no'], k, title, body))
     if numbers:
         out.append('<section class="sec cont"><div class="box core knum"><div class="bh">Key numbers</div>'
                    '<table class="t kn"><tbody>%s</tbody></table></div></section>' % ''.join(numbers))
