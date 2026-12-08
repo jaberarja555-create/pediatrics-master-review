@@ -14,7 +14,7 @@ Usage: python3 tools/nd/build.py [chapter numbers]   →  build/nd/pd.html   (no
 import json, os, re, sys, html
 from bs4 import BeautifulSoup, Tag
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _obs_helpers import (ROOT, IMG, tidy, join_tables, tidy_labels, tidy_boxes, size_pictures, mark_floats)  # noqa: E402
+from _obs_helpers import (ROOT, IMG, tidy, join_tables, tidy_labels, tidy_boxes, size_pictures, mark_floats, img_ratio)  # noqa: E402
 
 CONTENT = os.path.join(ROOT, 'content')
 OUT = os.path.join(ROOT, 'build', 'nd')
@@ -83,8 +83,64 @@ def plain_div(x):
     return isinstance(x, Tag) and x.name == 'div' and (not x.get('class') or x.get('class') == ['two'])
 
 
+def is_fig(x):
+    return isinstance(x, Tag) and x.name == 'figure'
+
+
+def textlike(x):
+    return isinstance(x, Tag) and (x.name in ('p', 'ul', 'ol', 'table') or (x.name == 'div' and ('box' in x.get('class', []) or 'fig' in x.get('class', []))))
+
+
+def ncols(t):
+    tr = t.find('tr')
+    return sum(int(c.get('colspan', 1)) for c in tr.find_all(['th', 'td'], recursive=False)) if tr else 0
+
+
+def pairable(text):
+    """text that can stand beside a picture: no table of four or more columns (it needs the full width)"""
+    for x in text:
+        for t in ([x] if x.name == 'table' else []) + x.find_all('table'):
+            if ncols(t) >= 4:
+                return False
+    return True
+
+
+def make_pair(text, pics):
+    """a picture beside its text (owner, 8 Dec 2026: «picture positioned in bad way and disorganized»): the old book showed most
+    pictures beside the table or list they illustrate; here the text keeps the width on the left and the picture with its caption
+    stands in a column on the right. tools/nd/paginate.js may continue the text on the next page at full width."""
+    pr = BeautifulSoup('<div class="pr"><div class="prt"></div><div class="prp"></div></div>', 'html.parser').div
+    prt, prp = pr.find_all('div', recursive=False)
+    for e in text:
+        prt.append(e.extract() if e.parent is not None else e)
+    for f in pics:
+        prp.append(f.extract() if f.parent is not None else f)
+    return pr
+
+
+def pair_of(two):
+    """div.two holding a picture (one or two) and text → a pair; None when it is something else"""
+    pics, text = [], []
+    for k in two.find_all(recursive=False):
+        kids = k.find_all(recursive=False)
+        if is_fig(k):
+            pics.append(k)
+        elif plain_div(k) and kids and all(is_fig(c) for c in kids):
+            pics += kids
+        else:
+            text += flatten(k)
+    if not pics or not text or sum(len(f.select('.fp')) for f in pics) > 2 or not pairable(text):
+        return None
+    return make_pair(text, pics)
+
+
 def flatten(el):
-    """the design is one column: side-by-side blocks are stacked, so every paragraph, list and table can break between pages"""
+    """the design is one column: side-by-side blocks are stacked, so every paragraph, list and table can break between pages;
+    a picture that stood beside its text stays beside it (pair_of)"""
+    if plain_div(el) and 'two' in el.get('class', []) and el.find('figure'):
+        pr = pair_of(el)
+        if pr is not None:
+            return [pr]
     if plain_div(el):
         out = []
         for k in el.find_all(recursive=False):
@@ -115,7 +171,48 @@ def topic_blocks(tid):
             x = convert(el)
             if x is not None:
                 secs[-1][1] += flatten(x)
+    for sec in secs:
+        sec[1] = pair_lone(sec[1])
     return secs, numbers
+
+
+def pair_lone(els):
+    """a single picture standing alone between blocks goes beside the text before it (or after it), as in the old book; a row of
+    several pictures and a wide picture keep the full width"""
+    out = list(els)
+    k = 0
+    while k < len(out):
+        f = out[k]
+        if is_fig(f) and len(f.select('.fp')) == 1 and f.find('img') is not None and img_ratio(f.find('img').get('src', '')) < 1.9:
+            if k > 0 and textlike(out[k - 1]) and pairable([out[k - 1]]):
+                out[k - 1:k + 1] = [make_pair([out[k - 1]], [f])]
+                continue
+            if k + 1 < len(out) and textlike(out[k + 1]) and pairable([out[k + 1]]):
+                out[k:k + 2] = [make_pair([out[k + 1]], [f])]
+        k += 1
+    return out
+
+
+PW, PH, PH2 = 60.0, 74.0, 52.0      # the picture column of a pair: at most 60 mm wide, a picture at most 74 mm high (52 mm when two)
+
+
+def size_pairs(root):
+    """pictures of a pair fill their column (size_pictures sized them for a full-width row)"""
+    for pr in root.select('div.pr'):
+        boxes = [b for b in pr.select('.prp .fp, .prp .lbw') if b.find_parent(class_='lbw') is None and (b.find('img', recursive=False) is not None or 'lbw' in b.get('class', []))]
+        if not boxes:
+            continue
+        for f in pr.select('.prp figure'):
+            f['class'] = [c for c in f.get('class', []) if c != 'fside']
+        hmax = PH if len(boxes) == 1 else PH2
+        wmax = 0
+        for b in boxes:
+            m = re.search(r'width:([\d.]+)mm;height:([\d.]+)mm', b.get('style', ''))
+            ar = float(m.group(1)) / float(m.group(2)) if m else 1.4
+            w = min(PW, hmax * ar)
+            b['style'] = 'width:%.1fmm;height:%.1fmm' % (w, w / ar)
+            wmax = max(wmax, w)
+        pr['style'] = '--pw:%.1fmm' % max(wmax, 46)
 
 
 def topic_html(t, ch):
@@ -144,6 +241,7 @@ def topic_html(t, ch):
     tidy_labels(root)
     tidy_boxes(root)
     size_pictures(root)
+    size_pairs(root)
     for n, fn in enumerate(root.select('figure figcaption .fn'), 1):
         fn.string = 'Figure %s.%d' % (t['no'], n)
     return root
@@ -213,6 +311,29 @@ ol.steps>li::marker{font:800 9.6pt Inter,'Cairo',sans-serif;color:var(--tb)}
 .cov .cpic img{height:auto;object-fit:contain}
 .cov .cpic.cnum{flex:1;min-height:70mm}
 .dose{font-size:inherit}
+/* a table inside a box keeps the box's side margins (it ran 3 mm past the box and the page) */
+.box>table.t{width:calc(100% - 6.4mm)}
+/* a picture beside its text (make_pair): text on the left at the page's text size, the picture with its caption in a column on the right */
+.pr{display:grid;grid-template-columns:minmax(0,1fr) var(--pw,56mm);gap:5.5mm;align-items:center;margin:3.4mm 0 4.6mm}
+.pr>.prt{min-width:0}
+.pr>.prt table.t{width:100%}
+.pr>.prt table.t th.nw{white-space:normal}
+.pr>.prp{display:flex;flex-direction:column;gap:3.5mm;align-items:stretch}
+.pr>.prp>figure{margin:0!important}
+.pr>.prp figure .fps{flex-direction:column;align-items:center;gap:2.5mm}
+.pr>.prp figure figcaption{margin:2mm 0 0;max-width:none;text-align:left;font-size:8.7pt;line-height:1.4}
+.pg>.pr>.prt>p{font-size:calc(10.8pt*(1 + .022*var(--lx,0)))!important;line-height:calc(1.52 + .03*var(--lx,0) + .04*var(--px,0))!important;margin:0 0 calc(5.5pt + .6pt*var(--lx,0) + .8pt*var(--px,0))!important}
+.pg>.pr>.prt>ul,.pg>.pr>.prt>ol{font-size:calc(10.8pt*(1 + .022*var(--lx,0)));line-height:calc(1.52 + .03*var(--lx,0) + .04*var(--px,0));margin:0 0 5.5pt}
+.pg>.pr>.prt>ul>li,.pg>.pr>.prt>ol>li{margin-bottom:calc(2pt + .4pt*var(--lx,0) + .6pt*var(--px,0))!important}
+.pg>.pr>.prt>table.t{font-size:calc(9.7pt*(1 + .022*var(--lx,0)))!important;line-height:calc(1.45 + .03*var(--lx,0) + .04*var(--px,0))!important;margin:2.4mm 0 4mm!important}
+.pg>.pr>.prt>table.t td{padding:calc(1.6mm + .2mm*var(--lx,0) + .3mm*var(--px,0)) 2.4mm!important}
+.pg>.pr>.prt>table.t th{padding:calc(1.7mm + .15mm*var(--lx,0) + .2mm*var(--px,0)) 2.4mm!important}
+.pg>.pr>.prt>.box{font-size:calc(10.3pt*(1 + .022*var(--lx,0)))!important;line-height:calc(1.5 + .03*var(--lx,0) + .04*var(--px,0))!important;margin:3.4mm 0 4mm!important}
+.pg>.pr>.prt>.box>p,.pg>.pr>.prt>.box>ul>li,.pg>.pr>.prt>.box>ol>li{margin-bottom:calc(1.6mm + .2mm*var(--lx,0) + .3mm*var(--px,0))}
+.pg>.pr>.prt>.fig{margin:0!important}
+.pg>.pr>.prt>:first-child{margin-top:0!important}
+.pg>.pr>.prt>:last-child{margin-bottom:0!important}
+.pg>.pr{margin:3.4mm 0 4.6mm!important}
 """
 
 if __name__ == '__main__':

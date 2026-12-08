@@ -126,6 +126,8 @@ def main():
     for pg in d['pages']:
         h = pg['html'].replace('../../content/img/', 'img/')
         h = re.sub(r'\sdata-(?:tp|keep|fl|mid)="[^"]*"', '', h)
+        # app.js cuts the book text into pages at every "<section": a section inside a page would start a new (empty / broken) page
+        h = re.sub(r'<section(?=[\s>])', '<div', h).replace('</section>', '</div>')
         h = re.sub(r'\sstyle="--px:\s*([\d.]+);?"', lambda m: ' style="--px:%s"' % m.group(1)[:5], h)
         if pg['cov']:
             out.append({'ch': pg['ch'], 'cov': 1, 'label': '', 'html': qcls(h)})

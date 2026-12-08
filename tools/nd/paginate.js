@@ -19,7 +19,7 @@ window.paginate = function () {
   const isHead = (b) => b.matches('.tt,.tsub,h2,h3,h4');
   // table.osce = the app's OSCE step tables (the app's full text, owner 5 Dec 2026); the print text has none
   const isText = (b) => !isHead(b) && b.matches('p,ul,ol,table.t,table.osce,.box.brk,.abl,.gll');
-  const keepNext = (b, nx) => isHead(b) || (!!nx && b.matches('p') && nx.matches('table,ul,ol,.ladder') && b.textContent.length < 260);
+  const keepNext = (b, nx) => isHead(b) || (!!nx && b.matches('p') && nx.matches('table,ul,ol,.ladder,.pr') && b.textContent.length < 260);
 
   // ---- splitting: returns the part that goes to the next page, or null (nothing is changed then) -------------------------
   function lines(el) {
@@ -97,6 +97,36 @@ window.paginate = function () {
     if (out && !fits(pg)) { join(b, out); return null; }
     return out;
   }
+  // a picture beside its text (.pr: .prt text | .prp picture): the picture stays on this page with the part of the text that fits;
+  // the rest of the text continues on the next page at the full width (returns those blocks, or null when nothing is changed)
+  function splitPair(b, pg) {
+    const tc = b.querySelector(':scope>.prt'), pc = b.querySelector(':scope>.prp');
+    if (!tc || !pc) return null;
+    const lim = pg.getBoundingClientRect().top + H;
+    if (b.getBoundingClientRect().top + pc.getBoundingClientRect().height > lim - 2) return null;
+    const kids = [...tc.children];
+    const k = kids.findIndex(x => x.getBoundingClientRect().bottom > lim - 1);
+    if (k < 0) return null;
+    const moved = kids.slice(k + 1); moved.forEach(x => x.remove());
+    const restore = () => moved.forEach(x => tc.appendChild(x));
+    const x = kids[k];
+    let part = (x.matches('p,ul,ol,table,.box') && x.getBoundingClientRect().top < lim - 12 * MM) ? split(x, pg) : null;
+    let out;
+    if (part) out = [part, ...moved];
+    else {
+      if (k === 0) { restore(); return null; }
+      x.remove();
+      if (!fits(pg)) { tc.appendChild(x); restore(); return null; }
+      out = [x, ...moved];
+    }
+    // the text left beside the picture must be worth it: at least half the picture's height or 30 mm
+    if (tc.getBoundingClientRect().height < Math.min(30 * MM, pc.getBoundingClientRect().height / 2)) {
+      if (part) join(x, part); else tc.appendChild(x);
+      restore(); return null;
+    }
+    out.forEach(o => o.classList.remove('splitB'));
+    return out;
+  }
   function join(a, b) {     // undo a split
     if (a.matches('table')) { const tb = a.tBodies[0]; [...b.tBodies[0].rows].forEach(r => tb.appendChild(r)); }
     else if (a.matches('.box')) {
@@ -133,11 +163,20 @@ window.paginate = function () {
     fill(hi);
     return null;
   }
+  // a pair can start here: its picture fits and so does the start of its text (the rest of the text may continue on the next page)
+  function pairStarts(b, pg) {
+    if (!b.matches('.pr')) return false;
+    const tc = b.querySelector(':scope>.prt'), pc = b.querySelector(':scope>.prp'), f = tc && tc.firstElementChild;
+    if (!pc || !f) return false;
+    const room = pg.getBoundingClientRect().top + H - b.getBoundingClientRect().top;
+    return pc.getBoundingClientRect().height <= room - 2 && minStart(f) <= room - 2 && room > 40 * MM;
+  }
   // the least of a block that must come right after a title
   function minStart(b) {
     const t = b.getBoundingClientRect().top;
     let h = b.getBoundingClientRect().height;
     if (b.matches('p')) { const ls = lines(b); if (ls.length >= 4) h = ls[1].bottom - t; }
+    else if (b.matches('ul,ol') && b.children.length >= 2 && tallRows([...b.children])) h = b.children[0].getBoundingClientRect().bottom - t;
     else if (b.matches('ul,ol') && b.children.length >= 4) h = b.children[1].getBoundingClientRect().bottom - t;
     else if (b.matches('table') && b.tBodies[0] && b.tBodies[0].rows.length >= 2 && tallRows([...b.tBodies[0].rows])) h = b.tBodies[0].rows[0].getBoundingClientRect().bottom - t;
     else if (b.matches('table') && b.tBodies[0] && b.tBodies[0].rows.length >= 4) h = b.tBodies[0].rows[1].getBoundingClientRect().bottom - t;
@@ -167,6 +206,13 @@ window.paginate = function () {
     for (let n = 0; n < 60 && !fits(pg); n++) { d -= 0.5; set(d); }
   }
   function shrink(b, room) {
+    if (b.matches('.pr')) {        // a pair is as tall as its picture: the picture is made up to 25 % smaller
+      const pc = b.querySelector(':scope>.prp'), tc = b.querySelector(':scope>.prt');
+      if (!pc || !tc || pc.getBoundingClientRect().height <= tc.getBoundingClientRect().height + 1) return false;
+      const k2 = Math.max(room - 1, tc.getBoundingClientRect().height) / pc.getBoundingClientRect().height; if (k2 < 0.75 || k2 >= 1) return false;
+      b.querySelectorAll('.prp .fp, .prp .lbw').forEach(x => { if (!x.style.width) return; x.style.width = (parseFloat(x.style.width) * k2) + 'mm'; x.style.height = (parseFloat(x.style.height) * k2) + 'mm'; });
+      return true;
+    }
     const h = b.getBoundingClientRect().height; if (h <= room) return true;
     const k = room / h; if (k < 0.75) return false;
     b.querySelectorAll('.lbw').forEach(x => { x.style.width = (parseFloat(x.style.width) * k) + 'mm'; x.style.height = (parseFloat(x.style.height) * k) + 'mm'; });
@@ -205,7 +251,7 @@ window.paginate = function () {
         }
         if (ok && next) {                                // the next block fits whole, or at least its first part (2 lines, rows or items)
           const u0 = used(pg); pg.appendChild(next);
-          ok = fits(pg) || (isText(next) && u0 + parseFloat(getComputedStyle(next).marginTop || 0) + minStart(next) <= H - 2);
+          ok = fits(pg) || (isText(next) && u0 + parseFloat(getComputedStyle(next).marginTop || 0) + minStart(next) <= H - 2) || pairStarts(next, pg);
           next.remove();
         }
         if (!ok && before) { chain.forEach(c => c.remove()); turn('chain ' + nm(b) + ' next ' + (next ? nm(next) : '')); chain.forEach(c => pg.appendChild(c)); }
@@ -222,12 +268,22 @@ window.paginate = function () {
       }
       pg.appendChild(b);
       if (fits(pg)) { i++; continue; }
+      if (b.matches('.pr')) {
+        const rest = splitPair(b, pg);
+        if (rest) {
+          rest.forEach(x => { if (b.dataset.tp) x.dataset.tp = b.dataset.tp; if (b.classList.contains('tg')) x.classList.add('tg'); const lx = b.style.getPropertyValue('--lx'); if (lx) x.style.setProperty('--lx', lx); });
+          bl.splice(i + 1, 0, ...rest); turn('pair'); i++; continue;
+        }
+      }
       if (pg.children.length === 1) { i++; continue; }                 // taller than a page by itself
       if (isText(b)) { const rest = split(b, pg); if (rest) { turn(); bl[i] = rest; continue; } }
       b.remove();
       const room = H - used(pg);
       if (b.matches('.pair')) { const kids = [...b.children]; kids.forEach(k => k.classList.add('brk')); bl.splice(i, 1, ...kids); continue; }
       if (b.matches('figure,.fig') && shrink(b, room - 3 * MM)) { pg.appendChild(b); if (fits(pg)) { i++; continue; } b.remove(); }
+      if (b.matches('.pr')) { pg.appendChild(b); const st = [...b.querySelectorAll('.prp .fp, .prp .lbw')].map(x => x.getAttribute('style'));
+        if (shrink(b, room - 3 * MM) && fits(pg)) { i++; continue; }
+        b.querySelectorAll('.prp .fp, .prp .lbw').forEach((x, j) => { if (st[j] != null) x.setAttribute('style', st[j]); }); b.remove(); }
       // following paragraphs fill this page first; the piece opens the next page
       if (!isText(b) && room > 20 * MM) {          // only paragraphs, lists and tables move up past a picture or a short box
         let k = i + 1, done = false;

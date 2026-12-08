@@ -20,9 +20,10 @@ const OUT = path.join(ROOT, 'build/nd');
     if (pass) { await p.reload({ waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300); }
     const tight = Object.keys(lv).filter(t => lv[t] < 0), loose = {};
     Object.keys(lv).forEach(t => { if (lv[t] > 0) loose[t] = lv[t]; });
-    await p.evaluate(([t, l]) => { window.__tight = t; window.__loose = l; }, [tight, loose]);
+    await p.evaluate(([t, l, d]) => { window.__tight = t; window.__loose = l; if (d) window.__dbg = []; }, [tight, loose, !!process.env.DBG]);
     await p.addScriptTag({ path: path.join(__dirname, 'paginate.js') });
     n = await p.evaluate(() => window.paginate());
+    if (process.env.DBG) fs.writeFileSync(path.join(OUT, 'dbg.txt'), JSON.stringify({ tight, loose }) + '\n' + (await p.evaluate(() => window.__dbg)).join('\n'));
     const ends = await p.evaluate(() => window.__topicEnds || []);
     console.log('pass', pass, 'pages', n);
     let changed = false;
@@ -41,9 +42,10 @@ const OUT = path.join(ROOT, 'build/nd');
       Object.keys(lv).forEach(t => { if (!done.has(t) && lv[t] > 0) lv[t] -= 1; if (!done.has(t) && lv[t] < 0) lv[t] = 0; });
       await p.reload({ waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
       const t2 = Object.keys(lv).filter(t => lv[t] < 0), l2 = {}; Object.keys(lv).forEach(t => { if (lv[t] > 0) l2[t] = lv[t]; });
-      await p.evaluate(([t, l]) => { window.__tight = t; window.__loose = l; }, [t2, l2]);
+      await p.evaluate(([t, l, d]) => { window.__tight = t; window.__loose = l; if (d) window.__dbg = []; }, [t2, l2, !!process.env.DBG]);
       await p.addScriptTag({ path: path.join(__dirname, 'paginate.js') });
       n = await p.evaluate(() => window.paginate());
+      if (process.env.DBG) fs.writeFileSync(path.join(OUT, 'dbg.txt'), JSON.stringify({ tight: t2, loose: l2 }) + '\n' + (await p.evaluate(() => window.__dbg)).join('\n'));
     }
   }
   const pages = await p.evaluate(() => [...document.querySelectorAll('.pg')].map(pg => {
