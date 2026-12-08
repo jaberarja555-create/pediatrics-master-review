@@ -7,7 +7,7 @@
 "f": [
 [
 "Prescribing rules",
-"Dose <b>per kg</b>, never above the adult dose · weight estimate (1–10 yr): <b>(age + 4) × 2</b> · check renal function, age limits"
+"Dose <b>per kg</b>, never above the adult dose · weight estimate (1–10 years): <b>(age + 4) × 2</b> · check renal function, age limits"
 ],
 [
 "Antibiotics",
@@ -19,16 +19,16 @@
 ],
 [
 "Emergency drugs",
-"<b>10% dextrose 5 ml/kg</b> · adrenaline 10 µg/kg (IV 1:10 000 in arrest, <b>IM 1:1000</b> in anaphylaxis) · Ca gluconate 10% 0.5 ml/kg · diazepam 0.3 IV / 0.5 PR"
+"<b>10% dextrose 5 ml/kg</b> · adrenaline 10 µg/kg (IV 1:10 000 in arrest, <b>IM 1:1000</b> in anaphylaxis) · Ca gluconate 10% 0.5 ml/kg · diazepam 0.3 mg/kg IV or 0.5 mg/kg rectally"
 ],
 [
 "Avoid",
-"<b>Aspirin</b> (Reye) · tetracycline < 8 yr (teeth) · chloramphenicol in neonates (grey baby) · ceftriaxone in jaundiced neonates · propranolol in wheeze"
+"<b>Aspirin</b> (Reye syndrome), except in Kawasaki disease and rheumatic fever · tetracycline under 8 years (teeth) · chloramphenicol in neonates (grey baby) · ceftriaxone in jaundiced neonates · propranolol in wheeze"
 ],
 [
 "Side effects",
-"Aminoglycosides: <b>ototoxicity</b>, nephrotoxicity · erythromycin in newborns: pyloric stenosis · vancomycin: red man · primaquine, cotrimoxazole: G6PD haemolysis"
+"Aminoglycosides: <b>ototoxicity</b>, nephrotoxicity · erythromycin in newborns: pyloric stenosis · vancomycin: red man syndrome · primaquine, cotrimoxazole: G6PD haemolysis"
 ]
 ],
-"trap": "Hypoglycaemia: <b>10% dextrose, not 50%</b> · anaphylaxis: <b>1:1000 IM</b>, not 1:10 000 IV · no furosemide for kwashiorkor oedema · black stools on iron are expected"
+"trap": "Hypoglycaemia: <b>10% dextrose, not 50%</b> · anaphylaxis: <b>1:1000 IM</b>, not 1:10 000 IV · no furosemide for the oedema of SAM · black stools on iron are expected"
 }

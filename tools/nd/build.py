@@ -59,6 +59,10 @@ def figure_of(photos, many):
 
 def convert(el):
     """one top-level element of a page's main column, made ready for the design"""
+    if el.name == 'div' and 'photos' in el.get('class', []):      # a row of pictures standing alone (before its pictures are converted)
+        return figure_of(el.select('div.photo'), True)
+    if el.name == 'div' and 'photo' in el.get('class', []):
+        return figure_of([el], False)
     for ph in el.select('div.photos'):
         f = figure_of(ph.select('div.photo'), True)
         if f is not None:
@@ -67,10 +71,6 @@ def convert(el):
         f = figure_of([ph], False)
         if f is not None:
             ph.replace_with(f)
-    if el.name == 'div' and 'photos' in el.get('class', []):
-        return figure_of(el.select('div.photo'), True)
-    if el.name == 'div' and 'photo' in el.get('class', []):
-        return figure_of([el], False)
     for b in el.select('div.box.mnem') + ([el] if el.name == 'div' and 'mnem' in el.get('class', []) else []):
         pass    # mnemonic boxes keep their class (own colour in the CSS below)
     if el.name == 'p' and 'lead' in el.get('class', []):

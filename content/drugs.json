@@ -1,5 +1,5 @@
 {
- "intro": "<p>Children's doses are calculated by <b>weight (mg/kg)</b> or, for some drugs (chemotherapy, steroids), by <b>body surface area (m²)</b>, and must <b>never exceed the adult dose</b>. Always write the dose, route, frequency and duration, and check the weight. The doses below are those used in Sudanese hospitals and WHO paediatric guidelines.</p>\n<h2 class=\"s\">Prescribing rules</h2>\n<div class=\"two\">\n<div><ul class=\"b\"><li>Weigh every child · if no scale: weight ≈ (age + 4) × 2 (1–10 yr)</li><li>BSA (m²) = √(height cm × weight kg ÷ 3600)</li><li>Neonates: longer intervals (immature kidneys and liver)</li></ul></div>\n<div><ul class=\"b\"><li>Prefer <b>oral</b> syrups/dispersible tablets when the child can swallow · avoid IM in bleeding disorders and polio</li><li>Avoid in children: <b>aspirin</b> (Reye; except Kawasaki, ARF), <b>tetracyclines</b> &lt; 8 yr, <b>ceftriaxone</b> in jaundiced neonates, codeine</li></ul></div>\n</div>",
+ "intro": "<p>Children's doses are calculated by <b>weight (mg/kg)</b> or, for some drugs (chemotherapy, steroids), by <b>body surface area (m²)</b>, and must <b>never exceed the adult dose</b>. Always write the dose, route, frequency and duration, and check the weight. The doses follow the WHO Pocket Book of Hospital Care for Children and the national protocols.</p>\n<h2 class=\"s\">Prescribing rules</h2>\n<div class=\"two\">\n<div><ul class=\"b\"><li>Weigh every child; if there is no scale, weight ≈ (age + 4) × 2 at 1–10 years</li><li>BSA (m²) = √(height cm × weight kg ÷ 3600)</li><li>Neonates need longer dose intervals, because their kidneys and liver are immature</li></ul></div>\n<div><ul class=\"b\"><li>Prefer <b>oral</b> syrups or dispersible tablets when the child can swallow; avoid IM injections in bleeding disorders and suspected polio</li><li>Avoid in children: <b>aspirin</b> (Reye syndrome), except in Kawasaki disease and rheumatic fever; <b>tetracyclines</b> under 8 years; <b>ceftriaxone</b> in jaundiced neonates; codeine under 12 years</li></ul></div>\n</div>",
  "groups": [
   {
    "title": "Penicillins and cephalosporins",
@@ -13,14 +13,14 @@
     {
      "name": "Amoxicillin",
      "mech": "β-lactam: cell wall",
-     "use": "Pneumonia (5 d), AOM (5 d), UTI, sinusitis, H. pylori",
-     "dose": "<span class=\"dose\">25 mg/kg 12-hourly</span> (40–45 mg/kg 12-hourly in pneumonia/AOM)",
-     "side": "Rash (EBV), diarrhoea · penicillin allergy"
+     "use": "Pneumonia (3 days with fast breathing only, 5 days with chest indrawing), AOM (5 days), UTI, sinusitis, H. pylori",
+     "dose": "<span class=\"dose\">25 mg/kg 12-hourly</span> (40–45 mg/kg 12-hourly in pneumonia and AOM)",
+     "side": "Rash (especially in infectious mononucleosis), diarrhoea · penicillin allergy"
     },
     {
      "name": "Ampicillin",
      "mech": "",
-     "use": "Neonatal sepsis, severe pneumonia, meningitis (&lt; 3 mo, Listeria)",
+     "use": "Neonatal sepsis, severe pneumonia, meningitis (&lt; 3 months, Listeria)",
      "dose": "<span class=\"dose\">50 mg/kg IV 6-hourly</span> (12-hourly week 1 neonates)",
      "side": "As amoxicillin"
     },
@@ -34,14 +34,14 @@
     {
      "name": "Benzathine penicillin",
      "mech": "",
-     "use": "Strep tonsillitis, <b>rheumatic fever prophylaxis</b> (3–4-weekly)",
-     "dose": "<span class=\"dose\">600 000 U IM</span> (&lt; 27 kg) · 1.2 MU (≥ 27 kg)",
+     "use": "Streptococcal tonsillitis, <b>rheumatic fever prophylaxis</b> (every 3–4 weeks)",
+     "dose": "<span class=\"dose\">600 000 U IM</span> (≤ 27 kg) · 1.2 million U (&gt; 27 kg)",
      "side": "Painful injection, anaphylaxis"
     },
     {
      "name": "Cloxacillin / flucloxacillin",
      "mech": "",
-     "use": "<b>Staph aureus</b>: skin, bone, joint, empyema",
+     "use": "<b>Staphylococcus aureus</b>: skin, bone, joint, empyema",
      "dose": "<span class=\"dose\">25–50 mg/kg 6-hourly</span> IV/oral",
      "side": "Phlebitis, cholestasis"
     },
@@ -94,28 +94,28 @@
     {
      "name": "Azithromycin",
      "mech": "macrolide: 50S",
-     "use": "Typhoid (7 d), pertussis (5 d), Mycoplasma, trachoma, cholera",
+     "use": "Typhoid (7 days), pertussis (5 days), Mycoplasma, trachoma, cholera",
      "dose": "<span class=\"dose\">10–20 mg/kg once daily</span>",
      "side": "GI upset, QT prolongation"
     },
     {
      "name": "Erythromycin",
      "mech": "",
-     "use": "Chlamydia conjunctivitis/pneumonia (14 d), RF prophylaxis (allergy)",
+     "use": "Chlamydia conjunctivitis/pneumonia (14 days), RF prophylaxis (allergy)",
      "dose": "<span class=\"dose\">12.5 mg/kg 6-hourly</span>",
      "side": "Vomiting, <b>pyloric stenosis</b> in young infants"
     },
     {
      "name": "Ciprofloxacin",
      "mech": "quinolone: DNA gyrase",
-     "use": "<b>Shigella</b> (3 d), typhoid, Pseudomonas",
+     "use": "<b>Shigella</b> (3 days), typhoid, Pseudomonas",
      "dose": "<span class=\"dose\">15 mg/kg 12-hourly</span>",
      "side": "Arthropathy (short courses safe), tendon, QT"
     },
     {
      "name": "Cotrimoxazole",
      "mech": "folate antagonist",
-     "use": "<b>PCP</b> treatment (20 mg/kg TMP/d) and prophylaxis (HIV, ALL), UTI, brucella",
+     "use": "<b>PCP</b> treatment (15–20 mg/kg/day of trimethoprim in 3–4 doses for 21 days) and prophylaxis (HIV, ALL), UTI, brucellosis",
      "dose": "Prophylaxis <span class=\"dose\">5 mg/kg TMP daily</span>",
      "side": "Rash (SJS), marrow suppression, <b>G6PD haemolysis</b>, kernicterus (neonates)"
     },
@@ -123,7 +123,7 @@
      "name": "Metronidazole",
      "mech": "",
      "use": "Giardia, amoeba, anaerobes, tetanus, NEC",
-     "dose": "<span class=\"dose\">7.5 mg/kg 8-hourly</span>",
+     "dose": "<span class=\"dose\">7.5 mg/kg 8-hourly</span> (amoebiasis 30–50 mg/kg/day in 3 doses)",
      "side": "Metallic taste, nausea, dark urine"
     },
     {
@@ -161,8 +161,8 @@
     {
      "name": "Artemether–lumefantrine",
      "mech": "",
-     "use": "Uncomplicated falciparum (first line Sudan)",
-     "dose": "6 doses over 3 days by weight band, with milk/fat",
+     "use": "Uncomplicated falciparum malaria (first line)",
+     "dose": "6 doses over 3 days by weight band, with milk or fatty food",
      "side": "GI upset, dizziness"
     },
     {
@@ -176,7 +176,7 @@
      "name": "Primaquine",
      "mech": "",
      "use": "Vivax radical cure",
-     "dose": "<span class=\"dose\">0.25 mg/kg daily × 14 d</span>",
+     "dose": "<span class=\"dose\">0.25 mg/kg daily for 14 days</span>",
      "side": "<b>Haemolysis in G6PD</b> · not &lt; 6 months, pregnancy"
     }
    ]
@@ -193,21 +193,28 @@
      "name": "Albendazole",
      "mech": "",
      "use": "Ascaris, hookworm, pinworm, routine deworming",
-     "dose": "<span class=\"dose\">400 mg once</span> (200 mg at 1–2 yr)",
+     "dose": "<span class=\"dose\">400 mg once</span> (200 mg at 1–2 years)",
      "side": ""
     },
     {
      "name": "Praziquantel",
      "mech": "",
      "use": "Schistosomiasis (40 mg/kg once), H. nana (25 mg/kg)",
-     "dose": "With food · ≥ 4 years (or by height)",
+     "dose": "With food · from 2 years (WHO allows younger children)",
+     "side": ""
+    },
+    {
+     "name": "Paromomycin + miltefosine",
+     "mech": "",
+     "use": "Kala-azar from 4 years (14 days)",
+     "dose": "<span class=\"dose\">Paromomycin 20 mg/kg daily IM</span> + miltefosine by weight band · not in pregnancy",
      "side": ""
     },
     {
      "name": "SSG + paromomycin",
      "mech": "",
      "use": "Kala-azar (17 days)",
-     "dose": "<span class=\"dose\">20 mg/kg + 15 mg/kg daily</span> · ECG (SSG cardiotoxic)",
+     "dose": "<span class=\"dose\">20 mg/kg + 15 mg/kg daily</span> · ECG (SSG is cardiotoxic)",
      "side": ""
     }
    ]
@@ -238,7 +245,7 @@
     {
      "name": "Morphine",
      "mech": "opioid",
-     "use": "Severe pain (sickle crisis, burns), tet spells",
+     "use": "Severe pain (sickle crisis, burns), hypercyanotic (tet) spells",
      "dose": "<span class=\"dose\">0.1–0.2 mg/kg IV/SC 4-hourly</span>",
      "side": "<b>Respiratory depression</b> (naloxone), constipation"
     },
@@ -246,7 +253,7 @@
      "name": "Aspirin",
      "mech": "",
      "use": "Only <b>Kawasaki</b>, <b>rheumatic fever</b>",
-     "dose": "30–50 then 3–5 mg/kg/day (Kawasaki)",
+     "dose": "Kawasaki: 80–100 mg/kg/day until afebrile, then 3–5 mg/kg/day · rheumatic fever: 50–80 mg/kg/day",
      "side": "<b>Reye syndrome</b>, bleeding"
     }
    ]
@@ -293,7 +300,14 @@
      "mech": "",
      "use": "Generalised, absence, myoclonic",
      "dose": "<span class=\"dose\">20–40 mg/kg/day</span> in 2 doses",
-     "side": "Hepatotoxic (&lt; 2 yr), teratogenic, weight gain"
+     "side": "Hepatotoxic (under 2 years), teratogenic, weight gain"
+    },
+    {
+     "name": "Levetiracetam",
+     "mech": "",
+     "use": "Status epilepticus (second line), focal and generalised epilepsy",
+     "dose": "<span class=\"dose\">40 mg/kg IV over 5 min</span> (status) · 10–30 mg/kg 12-hourly oral",
+     "side": "Irritability, behaviour change"
     },
     {
      "name": "Carbamazepine",
@@ -317,7 +331,7 @@
      "name": "Salbutamol",
      "mech": "β₂-agonist",
      "use": "Asthma, wheeze",
-     "dose": "Nebulised <span class=\"dose\">2.5 mg (&lt; 5 yr) / 5 mg</span> · MDI 2–10 puffs",
+     "dose": "Nebulised <span class=\"dose\">2.5 mg (&lt; 5 years) / 5 mg</span> · MDI 2–10 puffs",
      "side": "Tremor, tachycardia, <b>hypokalaemia</b>"
     },
     {
@@ -330,7 +344,7 @@
     {
      "name": "Prednisolone",
      "mech": "",
-     "use": "Asthma (3–5 d), nephrotic, croup alternative",
+     "use": "Asthma (3–5 days), nephrotic, croup alternative",
      "dose": "<span class=\"dose\">1–2 mg/kg/day</span> (asthma) · 60 mg/m² (nephrotic)",
      "side": "Long-term: growth, Cushing, BP, infection"
     },
@@ -404,7 +418,7 @@
     {
      "name": "Propranolol",
      "mech": "β-blocker",
-     "use": "Tet spells, thyrotoxicosis, haemangioma, portal hypertension",
+     "use": "Hypercyanotic (tet) spells, thyrotoxicosis, haemangioma, portal hypertension",
      "dose": "<span class=\"dose\">0.1 mg/kg IV</span> (spell) · 0.5–1 mg/kg oral 8-hourly",
      "side": "Bronchospasm (avoid in asthma), hypoglycaemia"
     },
@@ -451,7 +465,7 @@
      "name": "Zinc",
      "mech": "",
      "use": "Diarrhoea",
-     "dose": "<span class=\"dose\">10 mg</span> (&lt; 6 mo) / <span class=\"dose\">20 mg</span> daily × 10–14 d",
+     "dose": "<span class=\"dose\">10 mg</span> (&lt; 6 months) / <span class=\"dose\">20 mg</span> daily for 10–14 days",
      "side": "Shortens and prevents diarrhoea"
     },
     {
@@ -472,7 +486,7 @@
      "name": "Iron",
      "mech": "elemental",
      "use": "Iron deficiency",
-     "dose": "<span class=\"dose\">3–6 mg/kg/day</span> × 3 months after Hb normal",
+     "dose": "<span class=\"dose\">3–6 mg/kg/day</span> , continued for 3 months after the Hb is normal",
      "side": "Black stool, constipation · not in SAM stabilisation"
     },
     {
@@ -493,7 +507,7 @@
      "name": "Vitamin D",
      "mech": "",
      "use": "Rickets / prevention",
-     "dose": "<span class=\"dose\">2000–6000 IU/day × 3 mo</span> · 400 IU/day prevention",
+     "dose": "<span class=\"dose\">2000–6000 IU/day for 3 months</span> (by age) · prevention 400 IU/day in infants, 600 IU/day in older children",
      "side": "Hypercalcaemia"
     },
     {
@@ -546,7 +560,7 @@
      "name": "Adrenaline 1:1000",
      "mech": "",
      "use": "<b>Anaphylaxis</b> (IM) · croup (nebulised)",
-     "dose": "<span class=\"dose\">0.01 ml/kg IM</span> (max 0.5) · 0.5 ml/kg neb (max 5 ml)",
+     "dose": "<span class=\"dose\">0.01 ml/kg IM</span> (max 0.5) · 0.5 ml/kg nebulised (max 5 ml)",
      "side": "Repeat every 5 min"
     },
     {
@@ -560,7 +574,7 @@
      "name": "Crystalloid",
      "mech": "NS / RL",
      "use": "Shock",
-     "dose": "<span class=\"dose\">10–20 ml/kg</span> bolus",
+     "dose": "<span class=\"dose\">10–20 ml/kg</span> over 30–60 min, then reassess (WHO)",
      "side": "SAM: 15 ml/kg over 1 h"
     },
     {
@@ -601,9 +615,9 @@
     {
      "name": "Hydrocortisone",
      "mech": "",
-     "use": "Adrenal crisis, anaphylaxis, severe asthma",
-     "dose": "<span class=\"dose\">4 mg/kg IV</span> (crisis: 25/50/100 mg)",
-     "side": "—"
+     "use": "Adrenal crisis, severe asthma",
+     "dose": "<span class=\"dose\">4 mg/kg IV</span> (adrenal crisis: 25, 50 or 100 mg by age)",
+     "side": "Not routine in anaphylaxis (RCUK 2021)"
     },
     {
      "name": "Amiodarone",
