@@ -492,3 +492,8 @@ https://srg.studentmasterreview.com and https://ped.studentmasterreview.com (Wor
   section ends under 200 px carried to the top of the next page, titles low on a page whose section runs on); then a page break that still
   leaves a short section end is moved up (`window.__cutx`, per block id) when that topic costs less. build/nd/plan.json keeps the choice.
   Section ends under 200 px at the top of a page 40 → 17 (3 under 140 px); 412 chapter pages.
+- **A picture and the text that explains it on one page (owner, 10 Dec 2026, on «1.1.16 Reading the chart»: «the text speaks about the
+  chart, how can it be on another page»):** tools/nd/paginate.js: the paragraphs and lists that follow a picture (`.fig`, `figure`) in its
+  section, up to the next box, table or title (at most `EXPLMAX` 420 px), are not cut from it: the page is first set a little closer
+  (`--px` down to −2.5, kept as `data-sq` through the page fill) and the picture made up to 15 % smaller (`figScale`); if that is not enough,
+  the picture opens the next page with its title and its text. Text after a picture is no longer moved up before it to fill a page.

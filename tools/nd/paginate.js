@@ -20,6 +20,8 @@ window.paginate = function () {
   // within SECGAP of the foot (at least three lines, items or rows after it). A paragraph, list or table cut by the page foot keeps at least
   // three lines, items or rows on each side (two for a table of tall rows), so no section ends with a stub at the top of a page.
   const HEADSOFT = 0.45 * HMAX, HEADMAX = 0.68 * HMAX, SECGAP = 150;
+  // a picture and the text that explains it (the paragraphs and lists after it in its section, up to EXPLMAX px) stay on one page
+  const EXPLMAX = 420;
   const sheets = [];
   const holder = document.createElement('div'); holder.id = 'sheets'; document.body.appendChild(holder);
   const newPage = (chap) => { const p = document.createElement('div'); p.className = 'pg ' + chap.className; p.setAttribute('style', chap.getAttribute('style') || ''); p.dataset.head = chap.dataset.head || ''; holder.appendChild(p); sheets.push(p); return p; };
@@ -217,6 +219,14 @@ window.paginate = function () {
     const set = d => kids.slice(1).forEach((k, i) => k.style.setProperty('margin-top', (base[i + 1] + d) + 'px', 'important'));
     let d = each; set(d);
     for (let n = 0; n < 60 && !fits(pg); n++) { d -= 0.5; set(d); }
+  }
+  // a picture drawn at a share of its own size (k = 1: as made); the first sizes are kept on the elements
+  function figScale(f, k) {
+    const sv = f.matches('.fig') && f.querySelector(':scope>svg');
+    if (sv) { if (!sv.dataset.fw0) sv.dataset.fw0 = sv.getBoundingClientRect().width; sv.style.width = (sv.dataset.fw0 * k) + 'px'; }
+    f.querySelectorAll('.lbw, .fp').forEach(x => { if (!/mm/.test(x.style.width || '') || (x.parentElement && x.parentElement.closest('.lbw'))) return;
+      if (!x.dataset.fw0) { x.dataset.fw0 = parseFloat(x.style.width); x.dataset.fh0 = parseFloat(x.style.height); }
+      x.style.width = (x.dataset.fw0 * k) + 'mm'; x.style.height = (x.dataset.fh0 * k) + 'mm'; });
   }
   function shrink(b, room) {
     if (b.matches('.pr')) {        // a pair is as tall as its picture: the picture is made up to 25 % smaller
@@ -440,6 +450,37 @@ window.paginate = function () {
         }
       }
       if (pg.children.length === 1) { i++; continue; }                 // taller than a page by itself
+      // (owner, 10 Dec 2026, on «Reading the chart» in 1.1: «the text speaks about the chart, how can it be on another page»): the
+      // paragraphs and lists that follow a picture in its section, up to the next box, table or title, are not cut from it. The page is
+      // first set a little closer (--px below 0) and then the picture made up to 15 % smaller; if that is not enough, the picture (with
+      // its title) opens the next page together with its text.
+      if (b.matches('p,ul,ol')) {
+        let f = b.previousElementSibling; while (f && f.matches('p,ul,ol')) f = f.previousElementSibling;
+        if (f && f.matches('.fig,figure') && f.dataset.sec === b.dataset.sec) {
+          let e = i + 1; while (e < bl.length && bl[e].matches('p,ul,ol') && bl[e].dataset.sec === b.dataset.sec) e++;
+          const more = bl.slice(i + 1, e); more.forEach(x => pg.appendChild(x));
+          const expl = used(pg) - (f.getBoundingClientRect().bottom - pg.getBoundingClientRect().top);
+          D('FIGTEXT', nm(f), 'text', Math.round(expl), 'over', Math.round(used(pg) - H));
+          if (expl <= EXPLMAX) {
+            const h0 = H; H = HMAX; const kids = [...pg.children]; let v0 = null;
+            for (const k of [1, 0.92, 0.85]) {
+              figScale(f, k);
+              for (const v of [0, -1, -2, -2.5]) { kids.forEach(x => x.style.setProperty('--px', v)); if (fits(pg)) { v0 = v; break; } }
+              if (v0 !== null) break;
+            }
+            H = h0;
+            if (v0 !== null) { if (v0 < 0) pg.dataset.sq = v0; else kids.forEach(x => x.style.removeProperty('--px')); i = e; continue; }
+            kids.forEach(x => x.style.removeProperty('--px')); figScale(f, 1);
+            more.forEach(x => x.remove()); b.remove();
+            // the picture opens the next page with the titles kept before it and the text already under it
+            const grp = [];
+            for (let x = pg.lastElementChild; x && x !== f; x = x.previousElementSibling) grp.unshift(x);
+            grp.unshift(f); for (let x = f.previousElementSibling; x && x.dataset.keep === '1'; x = x.previousElementSibling) grp.unshift(x);
+            if (grp[0] !== pg.firstElementChild) { grp.forEach(x => x.remove()); turn('picture with its text'); grp.forEach(x => pg.appendChild(x)); continue; }
+            pg.appendChild(b);
+          } else more.forEach(x => x.remove());
+        }
+      }
       if (isText(b)) { const rest = split(b, pg); if (rest) { turn(); bl[i] = rest; continue; } }
       b.remove();
       const room = H - used(pg);
@@ -449,7 +490,8 @@ window.paginate = function () {
         if (shrink(b, room - 3 * MM) && fits(pg)) { i++; continue; }
         picScale(b, s0); b.remove(); }
       // following paragraphs fill this page first; the piece opens the next page
-      if (!isText(b) && room > 20 * MM) {          // only paragraphs, lists and tables move up past a picture or a short box
+      // (not past a picture: the text after a picture explains it, owner, 10 Dec 2026)
+      if (!isText(b) && !b.matches('.fig,figure') && room > 20 * MM) {   // only paragraphs, lists and tables move up past a short box
         let k = i + 1, done = false;
         while (k < bl.length && bl[k].matches('p,ul,ol,table.t,table.osce') && !keepNext(bl[k], bl[k + 1])) {
           pg.appendChild(bl[k]);
@@ -497,7 +539,7 @@ window.paginate = function () {
     if (!pg.querySelector('.cov,.gll,.abl') && pg.children.length) {
       const kids = [...pg.children];
       const set = d => kids.forEach(k => k.style.setProperty('--px', d));
-      let lo = 0, hi = LXPAGE;
+      let lo = pg.dataset.sq ? +pg.dataset.sq : 0, hi = LXPAGE;      // a page set closer keeps at least that
       set(hi); if (!fits(pg)) { for (let n = 0; n < 8; n++) { const m = (lo + hi) / 2; set(m); if (fits(pg)) lo = m; else hi = m; } set(lo); }
     }
     if (pg.dataset.mid) spread(pg);
