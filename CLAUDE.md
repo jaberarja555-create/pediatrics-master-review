@@ -484,3 +484,11 @@ https://srg.studentmasterreview.com and https://ped.studentmasterreview.com (Wor
   Medicine running head and foot; every chapter keeps its colour. The page fill changes spacing only (`--px`, `--lx`), never the text size.
   pages.js `fitSvgs` sizes each drawing so its usual label reads at about 12.5 px (≤ the column, ≤ 470 px high). Book 444 app pages
   (chapters 389, was 328); 5 pages in the middle of a topic end more than 150 px short. Preview updated (artifact above).
+- **Titles not at the foot, no section tails (owner, 10 Dec 2026: «the same problem, some titles start at the end of a page and some topics
+  end in the beginning of pages»):** tools/nd/paginate.js: a section title never starts below 68 % of the text area unless its whole section
+  fits under it, and below 45 % only when its section fills the page to within 150 px of the foot; a cut paragraph, list or table keeps
+  3 lines, items or rows on each side (2 for tall rows). tools/nd/pages.js lays the book out 6 ways (topics cut at 100 / 96 / 92 / 88 / 84 %
+  of the page, or set a little tighter) and each topic keeps the way with the lowest cost (gaps over 60 px, a last page under 40 %, pages,
+  section ends under 200 px carried to the top of the next page, titles low on a page whose section runs on); then a page break that still
+  leaves a short section end is moved up (`window.__cutx`, per block id) when that topic costs less. build/nd/plan.json keeps the choice.
+  Section ends under 200 px at the top of a page 40 → 17 (3 under 140 px); 412 chapter pages.

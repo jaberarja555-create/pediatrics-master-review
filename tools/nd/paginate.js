@@ -9,7 +9,17 @@
 //    (never past a section title); a picture a little too tall is made up to 25 % smaller instead; two paired boxes may come apart;
 //  · what is still left at the foot of a page is shared out between the blocks of that page (at most SPREAD each), so pages end level.
 window.paginate = function () {
-  const MM = 96 / 25.4, H = 1046, MINTOPIC = 70 * MM, SPREAD = 1.5 * MM, LXPAGE = 2.5;
+  const MM = 96 / 25.4, HMAX = 1046, MINTOPIC = 70 * MM, SPREAD = 16, LXPAGE = 4;
+  // H = where the current topic's pages are cut: HMAX, or less when pages.js shares a topic out more evenly (window.__hlim per topic,
+  // window.__hall for every topic) so that no section ends with a few lines at the top of a page; the page fill still goes to HMAX
+  const HLIM = window.__hlim || {}, HALL = window.__hall || 1, CUTX = window.__cutx || {};
+  let H = HMAX, HT = HMAX;     // HT = the current topic's cut height; one block may be placed with a lower one (CUTX: pages.js moves a
+                               // page break up so that a section does not end with a few lines at the top of the next page)
+  // owner, 10 Dec 2026 («some titles start at the end of a page and some topics end at the beginning of pages»): a title never starts
+  // below HEADMAX unless its whole section fits under it on the same page, and below HEADSOFT only when its section fills the page to
+  // within SECGAP of the foot (at least three lines, items or rows after it). A paragraph, list or table cut by the page foot keeps at least
+  // three lines, items or rows on each side (two for a table of tall rows), so no section ends with a stub at the top of a page.
+  const HEADSOFT = 0.45 * HMAX, HEADMAX = 0.68 * HMAX, SECGAP = 150;
   const sheets = [];
   const holder = document.createElement('div'); holder.id = 'sheets'; document.body.appendChild(holder);
   const newPage = (chap) => { const p = document.createElement('div'); p.className = 'pg ' + chap.className; p.setAttribute('style', chap.getAttribute('style') || ''); p.dataset.head = chap.dataset.head || ''; holder.appendChild(p); sheets.push(p); return p; };
@@ -30,10 +40,10 @@ window.paginate = function () {
   }
   function splitText(el, pg) {
     let ls = lines(el); if (ls.length < 4) return null;
-    const lim = pg.getBoundingClientRect().top + H;
+    const lim = pg.getBoundingClientRect().top + H, m = ls.length >= 6 ? 3 : 2;
     let n = ls.filter(l => l.bottom <= lim).length;
-    if (n > ls.length - 2) n = ls.length - 2;
-    if (n < 2) return null;
+    if (n > ls.length - m) n = ls.length - m;
+    if (n < m) return null;
     window.scrollBy(0, ls[n].top - 300);              // the line must be on the screen for caretRangeFromPoint
     ls = lines(el);
     const c = document.caretRangeFromPoint(el.getBoundingClientRect().left + 1, ls[n].top + 2);
@@ -47,7 +57,7 @@ window.paginate = function () {
   // rows taller than 14 mm on average (Pediatrics tables hold lists in their cells): one row on each side is enough
   const tallRows = rows => rows.length > 1 && (rows[rows.length - 1].getBoundingClientRect().bottom - rows[0].getBoundingClientRect().top) / rows.length > 14 * MM;
   function splitRows(rows, pg, make) {
-    const m = tallRows(rows) ? 1 : 2;
+    const m = tallRows(rows) ? (rows.length >= 4 ? 2 : 1) : (rows.length >= 6 ? 3 : 2);
     if (rows.length < 2 * m) return null;
     const lim = pg.getBoundingClientRect().top + H;
     let k = rows.length;
@@ -172,25 +182,28 @@ window.paginate = function () {
     return pc.getBoundingClientRect().height <= room - 2 && minStart(f) <= room - 2 && room > 40 * MM;
   }
   // the least of a block that must come right after a title
-  function minStart(b) {
-    const t = b.getBoundingClientRect().top;
+  function minStart(b, loose) {
+    const t = b.getBoundingClientRect().top, n = 3;
     let h = b.getBoundingClientRect().height;
-    if (b.matches('p')) { const ls = lines(b); if (ls.length >= 4) h = ls[1].bottom - t; }
-    else if (b.matches('ul,ol') && b.children.length >= 2 && tallRows([...b.children])) h = b.children[0].getBoundingClientRect().bottom - t;
-    else if (b.matches('ul,ol') && b.children.length >= 4) h = b.children[1].getBoundingClientRect().bottom - t;
-    else if (b.matches('table') && b.tBodies[0] && b.tBodies[0].rows.length >= 2 && tallRows([...b.tBodies[0].rows])) h = b.tBodies[0].rows[0].getBoundingClientRect().bottom - t;
-    else if (b.matches('table') && b.tBodies[0] && b.tBodies[0].rows.length >= 4) h = b.tBodies[0].rows[1].getBoundingClientRect().bottom - t;
+    if (b.matches('p')) { const ls = lines(b); if (ls.length >= n + 2) h = ls[n - 1].bottom - t; }
+    else if (b.matches('ul,ol') && b.children.length >= 4 && tallRows([...b.children])) h = b.children[1].getBoundingClientRect().bottom - t;
+    else if (b.matches('ul,ol') && b.children.length >= n + 2) h = b.children[n - 1].getBoundingClientRect().bottom - t;
+    else if (b.matches('table') && b.tBodies[0] && b.tBodies[0].rows.length >= 4 && tallRows([...b.tBodies[0].rows])) h = b.tBodies[0].rows[1].getBoundingClientRect().bottom - t;
+    else if (b.matches('table') && b.tBodies[0] && b.tBodies[0].rows.length >= n + 3) h = b.tBodies[0].rows[n - 1].getBoundingClientRect().bottom - t;
     else if (b.matches('.abl,.gll')) h = Math.min(h, 30 * MM);
     else if (b.matches('.box') && b.children.length >= 3) h = b.children[Math.min(2, b.children.length - 1)].getBoundingClientRect().bottom - t;
     return h;
   }
   function blocksOf(chap) {
     const out = [], tight = window.__tight || [], loose = window.__loose || {};
+    let sec = 0, nb = 0;
     const walk = (el, tp) => [...el.children].forEach(c => {
       let t2 = tp;
+      if (c.matches('section.sec')) sec++;
+      if (c.matches('article.topic')) nb = 0;
       if (c.matches('article.topic')) { const s = c.querySelector('.tt span'); t2 = s ? s.textContent.trim() : tp; }
       if (c.matches('article.topic,section.sec,.fwrap,div.xsec,div.xrow,div.two,.unpair,.tb,.endm')) walk(c, t2);
-      else { if (t2) { c.dataset.tp = t2; if (tight.includes(t2)) c.classList.add('tg'); if (loose[t2]) c.style.setProperty('--lx', loose[t2]); } out.push(c); }
+      else { c.dataset.sec = sec; c.dataset.bid = (t2 || '') + ':' + (nb++); if (t2) { c.dataset.tp = t2; if (tight.includes(t2)) c.classList.add('tg'); if (loose[t2]) c.style.setProperty('--lx', loose[t2]); } out.push(c); }
     });
     // the book's Abbreviations and Glossary are not topics (they are never set tighter or looser)
     walk(chap, '');
@@ -347,6 +360,7 @@ window.paginate = function () {
 
   fitPairs();
   document.querySelectorAll('section.chap').forEach(chap => {
+    H = HT = HMAX;
     const cov = chap.querySelector('.cov');
     if (cov) newPage(chap).appendChild(cov);
     const bl = blocksOf(chap);
@@ -364,21 +378,44 @@ window.paginate = function () {
     let i = 0, guard = 0;
     while (i < bl.length && guard++ < 5000) {
       const b = bl[i];
+      H = HT;
+      if (CUTX[b.dataset.bid] && !b.dataset.cutdone) { H = HT - CUTX[b.dataset.bid]; b.dataset.cutdone = '1'; }
       if (!pg.children.length && b.matches('table.wrapB') && b._head && !b.tHead) b.insertBefore(b._head.cloneNode(true), b.tBodies[0]);
       if (keepNext(b, bl[i + 1])) {
         let j = i; while (j < bl.length && keepNext(bl[j], bl[j + 1])) j++;
+        if (b.matches('.tt')) H = HT = Math.round(HMAX * (HLIM[b.dataset.tp] || HALL));
         if (b.matches('.tt') && pg.children.length) pg = newPage(chap);     // every topic starts on a new page (owner, 29 Nov 2026)
         const chain = bl.slice(i, j), next = bl[j], before = pg.children.length;
         chain.forEach(c => pg.appendChild(c));
         let ok = fits(pg);
         if (ok && b.matches('.tt') && before && H - used(pg) < MINTOPIC) ok = false;
+        // a title low on the page (owner, 10 Dec 2026): allowed when its whole section fits under it; otherwise never below HEADMAX, and
+        // below HEADSOFT only when its section fills the rest of the page (a title with a few lines and then an empty foot, or a foot that
+        // the page fill opens up, reads as «a title at the end of the page»)
+        const loose = false;
+        if (ok && before && !b.matches('.tt')) {
+          const top = pg.getBoundingClientRect().top, y = b.getBoundingClientRect().top - top;
+          if (y > HEADSOFT) {
+            const sid = next && next.dataset.sec, add = []; let k = j, foot = used(pg), whole = false;
+            while (k < bl.length && sid && bl[k].dataset.sec === sid && !bl[k].matches('.tt')) {
+              const x = bl[k]; pg.appendChild(x); add.push(x);
+              if (fits(pg)) { foot = used(pg); k++; if (k >= bl.length || bl[k].dataset.sec !== sid || bl[k].matches('.tt')) whole = true; continue; }
+              const room = H - (x.getBoundingClientRect().top - top) - (parseFloat(getComputedStyle(x).marginTop) || 0);
+              if ((x.matches('p,ul,ol,table') && minStart(x) <= room) || (x.matches('.box') && room > 30 * MM)) foot = H - 40;
+              break;
+            }
+            add.forEach(x => x.remove());
+            if (!whole && (y > HEADMAX || H - foot > SECGAP)) ok = false;
+            D('HEAD', nm(b), 'y', Math.round(y), 'foot', Math.round(foot), 'whole', whole, ok ? 'ok' : 'TURN');
+          }
+        }
         if (ok && next && next.matches('.pair')) {       // a box pair after a title: the two boxes go one under the other when the pair does not fit
           pg.appendChild(next); const fitsPair = fits(pg); next.remove();
           if (!fitsPair) { chain.forEach(c => c.remove()); const kids = [...next.children]; kids.forEach(k => k.classList.add('brk')); bl.splice(j, 1, ...kids); continue; }
         }
         if (ok && next) {                                // the next block fits whole, or at least its first part (2 lines, rows or items)
           const u0 = used(pg); pg.appendChild(next);
-          ok = fits(pg) || (isText(next) && u0 + parseFloat(getComputedStyle(next).marginTop || 0) + minStart(next) <= H - 2) || pairStarts(next, pg);
+          ok = fits(pg) || (isText(next) && u0 + parseFloat(getComputedStyle(next).marginTop || 0) + minStart(next, loose) <= H - 2) || pairStarts(next, pg);
           next.remove();
         }
         if (!ok && before) { chain.forEach(c => c.remove()); turn('chain ' + nm(b) + ' next ' + (next ? nm(next) : '')); chain.forEach(c => pg.appendChild(c)); }
@@ -431,10 +468,28 @@ window.paginate = function () {
     }
   });
   document.querySelectorAll('section.chap').forEach(c => c.remove());
-  const last = {}, count = {};
-  sheets.forEach(s => { const tps = new Set([...s.children].map(c => c.dataset.tp).filter(Boolean));
-    tps.forEach(tp => { last[tp] = Math.round(100 * used(s) / H); count[tp] = (count[tp] || 0) + 1; }); });
-  window.__topicEnds = Object.keys(last).map(tp => ({ tp, pages: count[tp], fill: last[tp] }));
+  H = HMAX;
+  // what pages.js weighs for each topic (before the page fill): pages, the last page's fill, the room left at the foot of the other pages,
+  // section tails (the end of a section that runs on to the next page, when it is short there: height in px) and titles low on a page
+  // whose section runs on to the next page (position as a fraction of the page)
+  const isT = c => c.matches('h2,h3,h4,.tt,.tsub');
+  const T = {};
+  sheets.forEach((s, i) => {
+    const kids = [...s.children], f0 = kids.find(c => c.dataset.tp), tp = f0 && f0.dataset.tp;
+    if (!tp) return;
+    const t = T[tp] || (T[tp] = { tp, pages: 0, gaps: [], tails: [], tbid: [], low: [], last: 0 });
+    t.pages++; const u = used(s); t.last = Math.round(100 * u / HMAX); t.gaps.push(HMAX - u);
+    const nx = sheets[i + 1], nk = nx ? [...nx.children] : [];
+    const same = nx && nk.length && !nk.some(c => c.matches('.tt,.cov')) && nk.some(c => c.dataset.tp === tp);
+    if (!same) { t.gaps.pop(); return; }
+    let k = 0; while (k < nk.length && !isT(nk[k])) k++;
+    const nlast = !sheets[i + 2] || [...sheets[i + 2].children].some(c => c.matches('.tt,.cov')) || ![...sheets[i + 2].children].some(c => c.dataset.tp === tp);
+    if (k > 0 && (k < nk.length || nlast)) { const h = nk[k - 1].getBoundingClientRect().bottom - nx.getBoundingClientRect().top;
+      if (h < 200) { t.tails.push(Math.round(h)); t.tbid.push(kids[kids.length - 1].dataset.bid); } }
+    const top = s.getBoundingClientRect().top, secs = new Set(nk.slice(0, Math.max(k, 1)).map(c => c.dataset.sec));
+    kids.filter(c => c.matches('h2')).forEach(h2 => { const y = (h2.getBoundingClientRect().top - top) / HMAX; if (y > 0.6 && secs.has(h2.dataset.sec)) t.low.push(+y.toFixed(3)); });
+  });
+  window.__topicEnds = Object.values(T).map(t => ({ tp: t.tp, pages: t.pages, fill: t.last, gaps: t.gaps.map(Math.round), tails: t.tails, tbid: t.tbid, low: t.low }));
   // the room left on a page goes into the text first (line spacing, a little paragraph, list and table-row spacing: --px, owner, 1 Dec 2026:
   // «why is the text forced up there, small and congested, while there is empty space»), then a little between the blocks (at most
   // SPREAD each: the owner finds big gaps between boxes and under titles annoying)

@@ -31,42 +31,59 @@ function fitSvgs() {
   await p.goto('file://' + path.join(OUT, 'pd.html'), { waitUntil: 'load' });
   await p.evaluate(() => document.fonts.ready);
   await p.waitForTimeout(300);
-  let n = 0;
-  const lv = {}, base = {}, done = new Set(), tried = new Set();
-  for (let pass = 0; pass < 9; pass++) {
-    if (pass) { await p.reload({ waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300); }
-    const tight = Object.keys(lv).filter(t => lv[t] < 0), loose = {};
-    Object.keys(lv).forEach(t => { if (lv[t] > 0) loose[t] = lv[t]; });
-    await p.evaluate(([t, l, d]) => { window.__tight = t; window.__loose = l; if (d) window.__dbg = []; }, [tight, loose, !!process.env.DBG]);
+  // Every topic opens a new page, so each topic can be laid out on its own. The book is laid out several ways (topics cut at the full
+  // page height or a little lower, so more of a topic goes on to its later pages; topics set a little tighter) and each topic keeps the
+  // way that costs least (owner, 10 Dec 2026: «some titles start at the end of a page and some topics end at the beginning of pages»):
+  //   room left at the foot of a page (over 60 px), a nearly empty last page, every page, a section's end of less than 200 px carried to
+  //   the top of the next page, and a title low on a page whose section runs on.
+  const lay = async (hall, tightAll, hlim, tight, cutx) => {
+    await p.reload({ waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200);
+    await p.evaluate(([a, t, h, tl, cx, d]) => { window.__hall = a; window.__hlim = h || {}; window.__tight = tl || []; window.__loose = {};
+      window.__cutx = cx || {}; window.__tightAll = t; if (d) window.__dbg = []; }, [hall, tightAll, hlim, tight, cutx, !!process.env.DBG]);
+    if (tightAll) await p.evaluate(() => { window.__tight = [...document.querySelectorAll('article.topic .tt span')].map(s => s.textContent.trim()); });
     await p.evaluate(fitSvgs);
     await p.addScriptTag({ path: path.join(__dirname, 'paginate.js') });
-    n = await p.evaluate(() => window.paginate());
-    if (process.env.DBG) fs.writeFileSync(path.join(OUT, 'dbg.txt'), JSON.stringify({ tight, loose }) + '\n' + (await p.evaluate(() => window.__dbg)).join('\n'));
-    const ends = await p.evaluate(() => window.__topicEnds || []);
-    console.log('pass', pass, 'pages', n);
-    let changed = false;
-    ends.forEach(e => {
-      const t = e.tp, l = lv[t] || 0;
-      if (!(t in base)) base[t] = e.pages;
-      if (done.has(t)) return;
-      if (l < 0) { if (e.pages < base[t]) { base[t] = e.pages; done.add(t); } else { lv[t] = 1; changed = true; } return; }
-      if (l > 0 && e.pages > base[t]) { lv[t] = l - 1; done.add(t); changed = true; return; }
-      if (l === 0 && e.pages > 1 && e.fill < 35 && !tried.has(t)) { tried.add(t); lv[t] = -1; changed = true; return; }
-      if (e.fill < 85 && l < 5) { lv[t] = l + 1; changed = true; return; }
-      done.add(t);
-    });
-    if (!changed) break;
-    if (pass === 8) {
-      Object.keys(lv).forEach(t => { if (!done.has(t) && lv[t] > 0) lv[t] -= 1; if (!done.has(t) && lv[t] < 0) lv[t] = 0; });
-      await p.reload({ waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
-      const t2 = Object.keys(lv).filter(t => lv[t] < 0), l2 = {}; Object.keys(lv).forEach(t => { if (lv[t] > 0) l2[t] = lv[t]; });
-      await p.evaluate(([t, l, d]) => { window.__tight = t; window.__loose = l; if (d) window.__dbg = []; }, [t2, l2, !!process.env.DBG]);
-      await p.evaluate(fitSvgs);
-      await p.addScriptTag({ path: path.join(__dirname, 'paginate.js') });
-      n = await p.evaluate(() => window.paginate());
-      if (process.env.DBG) fs.writeFileSync(path.join(OUT, 'dbg.txt'), JSON.stringify({ tight: t2, loose: l2 }) + '\n' + (await p.evaluate(() => window.__dbg)).join('\n'));
-    }
+    const n = await p.evaluate(() => window.paginate());
+    if (process.env.DBG) fs.writeFileSync(path.join(OUT, 'dbg.txt'), (await p.evaluate(() => window.__dbg)).join('\n'));
+    return { n, ends: await p.evaluate(() => window.__topicEnds || []) };
+  };
+  const cost = e => {
+    let c = e.pages * 250 * 250;
+    e.gaps.forEach(g => { if (g > 60) c += (g - 60) ** 2; });
+    if (e.fill < 40) c += ((40 - e.fill) * 10) ** 2;
+    e.tails.forEach(h => { c += ((200 - h) * 3) ** 2; });
+    e.low.forEach(y => { c += ((y - 0.6) * 2000) ** 2; });
+    return c;
+  };
+  const CUTS = (process.env.CUTS || '1,0.96,0.92,0.88,0.84').split(',').map(Number);
+  const best = {};
+  const take = (ends, f, tg) => ends.forEach(e => { const c = cost(e); if (!best[e.tp] || c < best[e.tp].c) best[e.tp] = { c, f, tg, e }; });
+  for (const f of CUTS) { const r = await lay(f, false); take(r.ends, f, false); console.log('cut', f, 'pages', r.n); }
+  { const r = await lay(1, true); take(r.ends, 1, true); console.log('tighter, pages', r.n); }
+  const hlim = {}, tight = [];
+  Object.values(best).forEach(b => { if (b.f !== 1) hlim[b.e.tp] = b.f; if (b.tg) tight.push(b.e.tp); });
+  // then, topic by topic, a page break that leaves a short section end at the top of the next page is moved up (kept only when the topic
+  // costs less that way)
+  let r = await lay(1, false, hlim, tight);
+  const cutx = {};
+  let cur = {}; r.ends.forEach(e => { cur[e.tp] = e; });
+  for (let round = 0; round < 3; round++) {
+    const tryx = Object.assign({}, cutx);
+    let any = false;
+    r.ends.forEach(e => e.tails.forEach((h, k) => { const id = e.tbid[k]; if (id) { tryx[id] = (tryx[id] || 0) + Math.max(40, 230 - h); any = true; } }));
+    if (!any) break;
+    const r2 = await lay(1, false, hlim, tight, tryx);
+    let kept = 0;
+    r2.ends.forEach(e => { if (cost(e) < cost(cur[e.tp]) - 1) { Object.keys(tryx).filter(id => id.split(':')[0] === e.tp).forEach(id => { cutx[id] = tryx[id]; }); cur[e.tp] = e; kept++; } });
+    console.log('moved page breaks, round', round + 1, '· topics better', kept);
+    if (!kept) break;
+    r = await lay(1, false, hlim, tight, cutx);
+    r.ends.forEach(e => { cur[e.tp] = e; });
   }
+  let n = r.n;
+  const tails = r.ends.reduce((a, e) => a + e.tails.length, 0), low = r.ends.reduce((a, e) => a + e.low.length, 0);
+  console.log('chosen: pages', n, '· section tails', tails, '· low titles', low, '· topics cut lower', Object.keys(hlim).length, '· tighter', tight.length);
+  fs.writeFileSync(path.join(OUT, 'plan.json'), JSON.stringify({ hlim, tight, cutx, ends: r.ends }));
   const pages = await p.evaluate(() => [...document.querySelectorAll('.pg')].map(pg => {
     const s = document.createElement('div'); s.className = 'sheet'; pg.before(s); s.appendChild(pg);
     const cov = !!pg.querySelector('.cov');
