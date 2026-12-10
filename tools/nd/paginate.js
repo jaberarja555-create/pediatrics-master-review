@@ -9,7 +9,7 @@
 //    (never past a section title); a picture a little too tall is made up to 25 % smaller instead; two paired boxes may come apart;
 //  · what is still left at the foot of a page is shared out between the blocks of that page (at most SPREAD each), so pages end level.
 window.paginate = function () {
-  const MM = 96 / 25.4, H = Math.floor(262.6 * MM), MINTOPIC = 70 * MM, SPREAD = 1.5 * MM, LXPAGE = 2.5;
+  const MM = 96 / 25.4, H = 1046, MINTOPIC = 70 * MM, SPREAD = 1.5 * MM, LXPAGE = 2.5;
   const sheets = [];
   const holder = document.createElement('div'); holder.id = 'sheets'; document.body.appendChild(holder);
   const newPage = (chap) => { const p = document.createElement('div'); p.className = 'pg ' + chap.className; p.setAttribute('style', chap.getAttribute('style') || ''); p.dataset.head = chap.dataset.head || ''; holder.appendChild(p); sheets.push(p); return p; };
@@ -62,7 +62,7 @@ window.paginate = function () {
     if (b.matches('.abl,.gll')) return null;      // laid out by columns()
     if (b.matches('ul,ol')) {
       const items = [...b.children];
-      out = splitRows(items, pg, rest => { const c = b.cloneNode(false); rest.forEach(x => c.appendChild(x)); if (b.matches('ol')) c.setAttribute('start', (+b.getAttribute('start') || 1) + items.length - rest.length); c.classList.add('splitB'); return c; });
+      out = splitRows(items, pg, rest => { const c = b.cloneNode(false); rest.forEach(x => c.appendChild(x)); if (b.matches('ol')) { const st = (+b.getAttribute('start') || 1) + items.length - rest.length; c.setAttribute('start', st); c.style.counterReset = 'o ' + (st - 1); } c.classList.add('splitB'); return c; });
     } else if (b.matches('table')) {
       const body = b.tBodies[0]; if (!body) return null;
       // both parts keep the same column widths (a continued table must look like the same table)

@@ -8,6 +8,23 @@ const fs = require('fs');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = path.join(ROOT, 'build/nd');
+// drawings sized so that their usual label reads at about 12.5 px, as in the Medicine book (owner, 10 Dec 2026: the text was small):
+// the median label size of a drawing (in its own units) sets its width, never wider than the text column, never taller than 470 px,
+// never smaller than build.py made it
+function fitSvgs() {
+  const W = 718, HMAX = 470, WANT = 12.5;
+  for (const svg of document.querySelectorAll('.fig svg, figure .dr svg')) {
+    const vb = svg.viewBox && svg.viewBox.baseVal; if (!vb || !vb.width) continue;
+    const box = svg.closest('.prt,.prp,.box') ? svg.parentElement.getBoundingClientRect().width : W;
+    const now = svg.getBoundingClientRect().width; if (!now) continue;
+    const fs = [...svg.querySelectorAll('text,tspan')].filter(t => (t.textContent || '').trim()).map(t => parseFloat(getComputedStyle(t).fontSize)).filter(x => x > 0).sort((a, b) => a - b);
+    if (!fs.length) continue;
+    const med = fs[Math.floor(fs.length / 2)];                 // in the drawing's own units
+    let w = vb.width * WANT / med;
+    w = Math.min(w, box, HMAX * vb.width / vb.height);
+    if (w > now + 4) { svg.style.width = Math.round(w) + 'px'; svg.style.maxWidth = '100%'; }
+  }
+}
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 800, height: 1000 } });
@@ -21,6 +38,7 @@ const OUT = path.join(ROOT, 'build/nd');
     const tight = Object.keys(lv).filter(t => lv[t] < 0), loose = {};
     Object.keys(lv).forEach(t => { if (lv[t] > 0) loose[t] = lv[t]; });
     await p.evaluate(([t, l, d]) => { window.__tight = t; window.__loose = l; if (d) window.__dbg = []; }, [tight, loose, !!process.env.DBG]);
+    await p.evaluate(fitSvgs);
     await p.addScriptTag({ path: path.join(__dirname, 'paginate.js') });
     n = await p.evaluate(() => window.paginate());
     if (process.env.DBG) fs.writeFileSync(path.join(OUT, 'dbg.txt'), JSON.stringify({ tight, loose }) + '\n' + (await p.evaluate(() => window.__dbg)).join('\n'));
@@ -43,6 +61,7 @@ const OUT = path.join(ROOT, 'build/nd');
       await p.reload({ waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
       const t2 = Object.keys(lv).filter(t => lv[t] < 0), l2 = {}; Object.keys(lv).forEach(t => { if (lv[t] > 0) l2[t] = lv[t]; });
       await p.evaluate(([t, l, d]) => { window.__tight = t; window.__loose = l; if (d) window.__dbg = []; }, [t2, l2, !!process.env.DBG]);
+      await p.evaluate(fitSvgs);
       await p.addScriptTag({ path: path.join(__dirname, 'paginate.js') });
       n = await p.evaluate(() => window.paginate());
       if (process.env.DBG) fs.writeFileSync(path.join(OUT, 'dbg.txt'), JSON.stringify({ tight: t2, loose: l2 }) + '\n' + (await p.evaluate(() => window.__dbg)).join('\n'));

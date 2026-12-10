@@ -1,0 +1,189 @@
+/* ======================================================================================================================
+   The page of the Medicine book (owner, 10 Dec 2026: «the pediatric app looks somehow disorganised and the text is small; I wonder if
+   it can be like the medicine app because it is well organised»). Loaded after print.css and EXTRA_CSS (tools/nd/build.py) and wins
+   over them: the same page as the Medicine book (816 × 1152 px, text area 718 × 1046 px at 49 / 53 px, no scaling in the app), the same
+   text size everywhere (13 pt Inter, line height 1.5; tables 13 pt / 1.42; captions 12.5 pt; box labels 11.5 pt), the same topic title,
+   numbered section titles, framed tables, tinted boxes with a title band, lists and running head as the Medicine pages
+   (values from surgery-rapid-review/tools/print/print.css, measured from the Medicine pages). Each chapter keeps its own colours.
+   The room left on a page goes into spacing only (--px from paginate.js, --lx from pages.js): the text size never changes.
+   ====================================================================================================================== */
+:root{--ink:#1b2128}
+body{font-family:'Inter','Cairo',sans-serif!important;font-size:13pt!important;line-height:1.5!important;color:var(--ink)}
+b,strong{font-weight:700;color:#0d1b2a}
+p{text-align:left!important}
+sup,sub{line-height:0}
+
+/* ---------- sheet: the Medicine page ---------- */
+.pg{width:718px!important;height:1046px!important}
+.sheet{width:816px!important;height:1152px!important;background:#fff}
+.sheet>.pg{top:53px!important;left:49px!important}
+.pg .cov{height:100%!important}
+.sheet .rh{left:49px!important;right:49px!important;top:22px!important;height:25px;align-items:flex-end;gap:20px;padding-bottom:4px!important;
+  border-bottom:1px solid var(--ch-mid)!important;font:600 10pt/1.34 'Src',serif!important;color:#334155!important;letter-spacing:.3px}
+.sheet .rh b{font-weight:700;color:var(--ch-dark)!important}
+.sheet .rh span:last-child{font:600 8pt/1.34 Inter,sans-serif;text-transform:uppercase;letter-spacing:.4px;color:#475569}
+.sheet .rf{left:49px!important;right:49px!important;bottom:20px!important;align-items:center;padding-top:6px;border-top:1px solid #e7e5e4;
+  font:400 7.5pt/1.34 Inter,sans-serif!important;letter-spacing:.6px;text-transform:uppercase;color:#a8a29e!important}
+.sheet .rf b{font:800 12.5pt/1 Inter,sans-serif;letter-spacing:0;color:var(--ch-dark)!important}
+
+/* ---------- topic title: chapter-colour number badge, serif title, a rule under it ---------- */
+.tt{position:relative!important;display:flex!important;align-items:center!important;gap:14px!important;margin:4px 0 6px!important;padding:0 0 10px!important;
+  border:0!important;border-bottom:3px solid var(--ch-dark)!important;background:none!important}
+.tt::after{content:'';position:absolute;left:0;bottom:-3px;width:120px;height:3px;background:var(--ch-mid)}
+.tt span{flex:none!important;display:block!important;margin:0!important;font:800 15pt/1 Inter,sans-serif!important;color:#fff!important;
+  background:linear-gradient(135deg,var(--ch-dark),var(--ch))!important;border:0!important;border-radius:6px!important;padding:9px 12px!important;clip-path:none!important}
+.tt b{flex:1!important;display:block!important;margin:0!important;padding:0!important;font:700 23pt/1.15 'Src',serif!important;color:var(--ch-dark)!important;
+  background:none!important;border:0!important;border-radius:0!important}
+.tsub{margin:0 0 14px!important;font:500 11.5pt/1.35 Inter,sans-serif!important;color:#475569!important;letter-spacing:.1px}
+p.lead{font-size:13pt!important;margin:0 0 12px!important;padding:2px 0 2px 12px!important;border-left:3px solid var(--ch-mid);color:#222b35}
+
+/* ---------- numbered section title: number tab with an arrow point, serif title on a fading tint, a fading rule ---------- */
+h2{position:relative!important;display:flex!important;align-items:stretch!important;gap:0!important;margin:16px 0 12px!important;min-height:38px;padding:0!important;
+  font:400 13pt/1.25 Inter,sans-serif!important;border:0!important;border-radius:5px 0 0 5px!important;
+  background:linear-gradient(90deg,var(--ch-tint) 0%,var(--ch-tint) 35%,#fff 92%)!important}
+h2::after{content:'';position:absolute;left:0;right:0;bottom:-3px;height:2px;background:linear-gradient(90deg,var(--ch) 0%,var(--ch-mid) 40%,#fff 85%)}
+h2 .sn{flex:none!important;align-self:stretch!important;display:flex!important;align-items:center!important;margin:0!important;padding:0 16px 0 10px!important;
+  font:800 14pt/1 Inter,sans-serif!important;letter-spacing:.5px;color:#fff!important;border-radius:5px 0 0 5px!important;
+  background:linear-gradient(135deg,var(--ch-dark),var(--ch))!important;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%)!important}
+h2 .ht{flex:1;display:flex;align-items:center;padding:5px 12px 5px 10px;font:700 17pt/1.25 'Src',serif;color:var(--ch-dark)}
+.sec:first-child h2,.tsub+.sec h2,.tsub+* h2{margin-top:8px!important}
+.pg>h2:first-child{margin-top:0!important}
+h3,h4{margin:16px 0 8px!important;padding:4px 10px!important;font:700 13.5pt/1.3 Inter,sans-serif!important;color:var(--ch-dark)!important;
+  border-left:3px solid var(--ch)!important;border-radius:0 5px 5px 0;background:linear-gradient(90deg,var(--ch-tint) 0%,var(--ch-tint) 60%,#fff 100%)}
+h2+h3,h2+h4{margin-top:6px!important}
+
+/* ---------- text, lists ---------- */
+.pg p,.pg>p,.pg>.pr>.prt>p{font-size:13pt!important;line-height:calc(1.5 + .015*var(--lx,0) + .02*var(--px,0))!important;margin:0 0 calc(8px + 1.4px*var(--px,0))!important}
+.pg ul,.pg ol,.pg>ul,.pg>ol,.pg>.pr>.prt>ul,.pg>.pr>.prt>ol{font-size:13pt!important;line-height:calc(1.5 + .015*var(--lx,0) + .02*var(--px,0))!important}
+ul,ol{margin:6px 0 10px!important;padding:0!important;list-style:none}
+ul>li,ul.b>li{position:relative;padding-left:17px!important;margin:0 0 calc(3px + 1px*var(--px,0))!important}
+ul>li::before,ul.b>li::before{content:''!important;position:absolute!important;left:1px!important;top:.58em!important;width:6px!important;height:6px!important;
+  border-radius:1px!important;background:var(--ch-mid)!important}
+ol{counter-reset:o}
+ol>li{position:relative;padding-left:32px!important;margin:0 0 calc(5px + 1px*var(--px,0))!important;counter-increment:o}
+ol>li::marker{content:none}
+ol>li::before{content:counter(o);position:absolute;left:0;top:.1em;width:22px;height:22px;border-radius:50%;background:var(--ch-dark);color:#fff;
+  font:800 10.5pt/22px Inter,sans-serif;text-align:center}
+li>ul,li>ol{margin:3px 0 2px!important}
+.small,p.small{font-size:12pt!important;color:#334155}
+.dose{font-size:inherit!important;font-weight:700}
+.ar,[dir=rtl]{font-family:'Cairo','Inter',sans-serif}
+
+/* ---------- tables: framed, tinted header row, hairlines, the row label bold ---------- */
+table.t,.pg>table.t,.pg>.pr>.prt>table.t{width:100%;border-collapse:separate!important;border-spacing:0;border:1px solid var(--ch-line)!important;border-radius:6px;overflow:hidden;
+  margin:8px 0 12px!important;font:400 13pt/1.42 Inter,'Cairo',sans-serif!important;line-height:calc(1.42 + .015*var(--lx,0) + .02*var(--px,0))!important}
+table.t th{background:var(--ch-tint)!important;color:var(--ch-dark)!important;font-weight:700;letter-spacing:.1px;text-align:left;vertical-align:middle;
+  padding:5px 10px!important;border:0!important;border-bottom:1px solid var(--ch-line)!important;line-height:1.3}
+table.t td{padding:calc(5px + 1px*var(--px,0)) 10px!important;vertical-align:top;border:0!important;border-bottom:1px solid #e3eaf2!important}
+table.t th+th,table.t td+td{border-left:1px solid #eef2f6!important}
+table.t tbody tr:last-child td{border-bottom:0!important}
+table.t td.hl{font-weight:700;color:#111!important}
+table.t td[rowspan]{border-left:0!important;border-right:1px solid #eef2f6!important}
+table.t td ul,table.t td ol{margin:0!important}
+table.t td li{margin-bottom:2px!important}
+table.t td p{margin:0 0 4px!important}
+table.t td p:last-child{margin:0!important}
+table.t.wrapA tr:last-child td{border-bottom:0!important}
+table.t.wrapA{border-bottom-left-radius:0;border-bottom-right-radius:0}
+table.t.wrapB{border-top:0!important;border-top-left-radius:0;border-top-right-radius:0;margin-top:0!important}
+table.t.spt{font-size:12pt!important}
+table.t.spt .ar{font-size:10.5pt}
+
+/* ---------- boxes: a tinted box with a title band (sign + label in capitals) and the text under it ---------- */
+.box,.pg>.box,.pg>.pr>.prt>.box{--kb:#eaf1fa;--kh:#c9dcf3;--kc:#1d4f86;margin:10px 0 12px!important;padding:0!important;border:1px solid #e4e8ed!important;border-radius:6px!important;
+  background:var(--kb)!important;overflow:hidden;font-size:13pt!important;line-height:calc(1.5 + .015*var(--lx,0) + .02*var(--px,0))!important}
+.box .bh{display:flex!important;align-items:center;gap:7px;width:auto!important;margin:0!important;padding:5px 14px!important;border:0!important;border-radius:0!important;
+  border-bottom:1px solid #dfe4ea!important;font:800 11.5pt/1.25 Inter,sans-serif!important;letter-spacing:1.4px!important;text-transform:uppercase;color:var(--kc)!important;
+  background:linear-gradient(90deg,var(--kh) 0%,var(--kh) 30%,var(--kb) 100%)!important}
+.box .bh::before{position:static!important;width:auto!important;height:auto!important;background:none!important;clip-path:none!important;
+  font:400 12.6pt/1 'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif;letter-spacing:0;content:'🔑'}
+.box>*:not(.bh):not(.mk){margin-left:14px!important;margin-right:14px!important}
+.box>.bh+*,.box.boxcont>:first-child{margin-top:7px!important}
+.box>:last-child{margin-bottom:8px!important}
+.box p,.pg>.box>p{margin-bottom:calc(5px + 1px*var(--px,0))!important}
+.box ul,.box ol{margin-top:2px!important;margin-bottom:5px!important}
+.box ul>li::before{background:color-mix(in srgb,var(--kc) 70%,#fff)!important}
+.box table.t,.box>table.t{width:calc(100% - 28px)!important;background:#fff;margin-top:4px!important;margin-bottom:8px!important}
+.box.boxcont{padding-top:0!important}
+.box.boxcont>.bh{display:none!important}
+.box .box{margin:8px 14px!important}
+.box.trap{--kb:#fff4e6;--kh:#ffd9a8;--kc:#9a4a00}.box.trap .bh::before{content:'⚠️'}
+.box.next{--kb:#e9f6ef;--kh:#bfe8d0;--kc:#16653a}.box.next .bh::before{content:'👉'}
+.box.guide{--kb:#eef2f6;--kh:#d5dee8;--kc:#2f4d6b}.box.guide .bh::before{content:'📋'}
+.box.core{--kb:#eaf1fa;--kh:#c9dcf3;--kc:#1d4f86}.box.core .bh::before{content:'🔑'}
+.box.mnem{--kb:#f0effb;--kh:#d8d6f4;--kc:#3d3a96}.box.mnem .bh::before{content:'💡'}
+.box.dif{--kb:#f2eefb;--kh:#dccff5;--kc:#5a3a9c}.box.dif .bh::before{content:'🔍'}
+.box.case{--kb:#eef2f6;--kh:#d5dee8;--kc:#2f4d6b}.box.case .bh::before{content:'🩺'}
+.box.pic{--kb:#e9f6ef;--kh:#bfe8d0;--kc:#16653a}.box.pic .bh::before{content:'🖼️'}
+.box.knum .bh::before{content:'🔢'}
+.box.loc{--kc:#0b6145;background:#eef7f2!important;border:0!important;border-left:5px solid #0f7a55!important;border-radius:4px!important;font-size:12.5pt!important}
+.box.loc .bh{background:none!important;border:0!important;font-size:11pt!important;letter-spacing:.8px!important;padding:5px 12px 2px!important}
+.box.loc .bh::before{content:'🏥'}
+.box.knum td.hl{white-space:nowrap;width:30%}
+.box.knum td small{font-size:.88em;color:#475569}
+/* mnemonic letters in small tiles */
+.mnl{gap:6px 14px!important;margin:8px 14px 2px!important;font:600 13pt/1.35 Inter,sans-serif!important}
+.mnl>span{gap:6px!important}
+.mnl>span>i{min-width:24px!important;height:24px!important;border-radius:4px!important;padding:0 5px!important;background:var(--ch-dark)!important;font:800 11.5pt/1 Inter,sans-serif!important}
+
+/* ---------- distinguishing rows, questions, equations, ladders (if a topic has them) ---------- */
+.rs .r{font:400 13pt/1.42 Inter,sans-serif!important;padding:6px 0!important}
+.qa .a::before{font-size:10pt}
+.eqs{font-size:13pt!important}
+.fl>b{font-size:13pt}
+.ladder{font:400 13pt/1.42 Inter,sans-serif!important}
+.ladder .st{padding:6px 10px!important;border-radius:5px;background:var(--ch-tint-2)!important;border-left:4px solid var(--ch-line)!important}
+.ladder .st.dark{border-left-color:var(--ch-dark)!important}
+.ladder .st.gold{border-left-color:var(--ch-mid)!important}
+
+/* ---------- figures: picture, the caption under it (or beside it in a pair) ---------- */
+figure,.fig,.pg>figure,.pg>.fig{margin:10px 0 12px!important}
+figure figcaption,.cap{font:400 12.5pt/1.42 Inter,sans-serif!important;color:#24364a!important;padding-top:6px;max-width:100%!important;margin:0 auto!important}
+figure figcaption .fn,.cap b{color:var(--ch)!important;font-weight:800;margin-right:3px}
+figure .fp.fpi>img,figure .lbw{border-radius:8px!important;border:1px solid var(--ch-line)}
+figure .fk{font:800 10pt/1 Inter,sans-serif!important;width:22px!important;height:22px!important;left:6px!important;top:6px!important;color:var(--ch-dark)!important;border:1.5px solid var(--ch)!important}
+figure .lbt{font:700 9pt/1.15 Inter,sans-serif!important;padding:2px 5px!important}
+figure .fsl{font:600 11pt/1.3 Inter,sans-serif!important;gap:6px!important;margin-top:6px!important}
+figure .fsl b{width:20px!important;height:20px!important;font:800 9.5pt/20px Inter,sans-serif!important;background:var(--ch)!important}
+figure.fside>figcaption{max-width:300px!important;padding-left:14px!important;border-left:3px solid var(--ch-line)!important;text-align:left!important}
+/* a picture beside its text: the picture column on the right, the caption under the picture */
+.pr,.pg>.pr{gap:22px!important;margin:10px 0 12px!important}
+.pr>.prp figure figcaption{font-size:12pt!important;text-align:left!important}
+.pg>.pr>.prt>:first-child{margin-top:0!important}
+.pg>.pr>.prt>:last-child{margin-bottom:0!important}
+
+/* ---------- chapter opening page ---------- */
+.cov .ctop{padding-bottom:16px!important;border-bottom:2px solid var(--ch-line)!important}
+.cov .ctop img{height:80px!important}
+.cov .ctop b{font:800 15pt/1.1 Inter,sans-serif!important}
+.cov .ctop span{font:500 10.5pt Inter,sans-serif!important;margin-top:4px!important}
+.cov .cno{margin:36px 0 0!important;font:800 13pt Inter,sans-serif!important}
+.cov .cno::after{width:64px!important;height:3px!important;margin-top:12px!important}
+.cov h1{font:700 34pt/1.1 'Src',serif!important;color:var(--ch-dark)!important;margin:16px 0 26px!important}
+.cov .cpic{border-radius:12px!important}
+.cov .cin{margin-top:28px!important}
+.cov .cin h3{font:800 11.5pt Inter,sans-serif!important;letter-spacing:2.4px!important;margin:0 0 8px!important;padding:0!important;border:0!important;background:none!important;color:var(--ch)!important}
+.cov ol{columns:var(--cc,1)!important;column-gap:30px!important;margin:0!important}
+.cov li{padding:10px 0 10px!important;margin:0!important;gap:12px!important;font:700 13pt/1.3 Inter,sans-serif!important;border-top:1px solid var(--ch-line)!important}
+.cov li::before{content:none!important}
+.cov li i{min-width:40px!important;color:var(--ch)!important}
+.cov li small{font:400 11pt/1.4 Inter,sans-serif!important;margin-top:3px!important;color:#475569!important}
+.cov li em{font:800 12.5pt Inter,sans-serif!important;min-width:36px!important}
+.cov .cbot{margin-top:24px!important;padding-top:12px!important;border-top:3px solid var(--ch)!important;font:600 10pt Inter,sans-serif!important;letter-spacing:1.5px;text-transform:uppercase}
+
+/* ---------- lists at the end of the book, spotter cards ---------- */
+.abl{font:400 11.5pt/1.35 Inter,sans-serif!important}
+.abl .ge{grid-template-columns:92px minmax(0,1fr)!important;padding:3px 2px!important}
+.gll{font:400 12.5pt/1.45 Inter,sans-serif!important}
+.gll .lt,.abl .lt{font:800 13pt/1.2 Inter,sans-serif!important;color:var(--ch-dark)!important;background:var(--ch-tint)!important;border-left:3px solid var(--ch)!important;padding:4px 10px!important}
+.spot .nm{font-size:11.5pt!important}
+.spot .nm .ar{font-size:11pt!important}
+.spot .us{font-size:11pt!important}
+
+/* ---------- a topic set a little tighter (pages.js: so its last lines do not take a page of their own) ---------- */
+.pg p.tg,.pg ul.tg li,.pg ol.tg li{line-height:1.45!important}
+.pg p.tg{margin-bottom:6px!important}
+.pg table.t.tg td{padding-top:4px!important;padding-bottom:4px!important}
+.pg .box.tg{margin:8px 0 10px!important}
+.pg h2.tg{margin-top:12px!important}
+.pg.pg>:first-child{margin-top:0!important}

@@ -475,3 +475,12 @@ https://srg.studentmasterreview.com and https://ped.studentmasterreview.com (Wor
   two doses, RCUK 2021), chromosomal microarray for unexplained global delay, congenital toxoplasmosis = diffuse calcification with hydrocephalus,
   "Skull and bone disorders" (not "thick skull") for achondroplasia/OI, acute kidney injury wording, small wording fixes.
   Preview (this account): https://claude.ai/artifact/K1L6WC1PFcDdjo9EthoCMy (build/ndtest/review.html via `PRR_REVIEW=1 SRR_OUT=build/ndtest python3 build.py`).
+- **The Medicine book's page (owner, 10 Dec 2026: «the pediatric app looks somehow disorganised and text is small; I wonder if it can be like
+  the medicine app because it is well organised»):** tools/nd/med.css (loaded last by tools/nd/build.py) lays every chapter out on the Medicine
+  page itself: 816 × 1152 px, text area 718 × 1046 at 49 / 53 px (paginate.js `H = 1046`; to_app.py no longer scales the page), 13 pt Inter for
+  text, lists, tables and boxes (captions 12.5, box labels 11.5), the Medicine topic title (number badge, serif title, rule), numbered section
+  titles (tab with an arrow point, serif title on a fading tint), framed tables with a tinted header row, tinted boxes with a title band and a
+  sign (⚠️ Exam trap orange, 👉 Best next step green, 📋 guideline slate, 🔑 core blue, 💡 Mnemonic indigo), square bullets, numbered circles,
+  Medicine running head and foot; every chapter keeps its colour. The page fill changes spacing only (`--px`, `--lx`), never the text size.
+  pages.js `fitSvgs` sizes each drawing so its usual label reads at about 12.5 px (≤ the column, ≤ 470 px high). Book 444 app pages
+  (chapters 389, was 328); 5 pages in the middle of a topic end more than 150 px short. Preview updated (artifact above).

@@ -19,6 +19,8 @@ from _obs_helpers import (ROOT, IMG, tidy, join_tables, tidy_labels, tidy_boxes,
 CONTENT = os.path.join(ROOT, 'content')
 OUT = os.path.join(ROOT, 'build', 'nd')
 CSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'print.css'), encoding='utf-8').read()
+# the Medicine book's page (owner, 10 Dec 2026), loaded last so it wins over print.css and EXTRA_CSS
+MED_CSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'med.css'), encoding='utf-8').read()
 
 
 def mix(hex_, other, t):
@@ -281,7 +283,7 @@ def build(chs):
         h.append('</section>')
         out.append(''.join(h))
     doc = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Pediatric Master Review · pages</title><style>%s\n%s</style></head>'
-           '<body>%s</body></html>' % (CSS, EXTRA_CSS, ''.join(out)))
+           '<body>%s</body></html>' % (CSS, EXTRA_CSS + '\n' + MED_CSS, ''.join(out)))
     os.makedirs(OUT, exist_ok=True)
     p = os.path.join(OUT, 'pd.html')
     open(p, 'w', encoding='utf-8').write(doc)

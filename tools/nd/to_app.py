@@ -21,7 +21,7 @@ ND = os.path.join(ROOT, 'build', 'nd')
 OUT = os.path.join(C, 'nd')
 APPW, APPH = 816, 1152
 MM = 96 / 25.4
-SCALE = min(APPW / (210 * MM), APPH / (297 * MM))
+SCALE = 1.0      # the pages are laid out on the app's own page (816 × 1152, the Medicine book's page: tools/nd/med.css)
 FONTS = {'Inter': 'PInter', 'Src': 'PSrc', 'Cairo': 'PCairo'}
 
 
@@ -143,7 +143,7 @@ def main():
     text = html.unescape(re.sub(r'<[^>]+>', ' ', ' '.join(p['html'] for p in out)))
     # app.js adds the tap meanings and topic links on these pages; .rh / .rf / titles / covers are left alone (TSKIP, skipNode)
     css = ('.bk section.page.pp{position:relative;width:%dpx;height:%dpx;padding:0;margin:0;overflow:hidden;background:#fff;color:#1c1917}'
-           '.bk section.page.pp>.ppx{position:absolute;left:0;top:0;width:210mm;height:297mm;transform:scale(%.5f);transform-origin:0 0;text-align:left}'
+           '.bk section.page.pp>.ppx{position:absolute;left:0;top:0;width:816px;height:1152px;transform:scale(%.5f);transform-origin:0 0;text-align:left}'
            '.ppx [data-p]{cursor:pointer}'
            '.bk .ppx a.xr{color:var(--tb,#0f7c78);font-weight:600;text-decoration:none;border-bottom:1px dotted currentColor}'
            '.bk .ppx a.xr::after{content:none}'
