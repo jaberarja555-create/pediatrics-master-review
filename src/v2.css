@@ -300,7 +300,7 @@ button{font-family:inherit}
 .frm input:focus,.frm textarea:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--sel)}.frm input[readonly]{border-style:dashed;letter-spacing:1px}
 .frm .upl{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border-radius:12px;border:1.5px dashed var(--pri);background:var(--sel);color:var(--tx);font:700 14px 'Cairo','Inter',sans-serif;cursor:pointer;padding:6px 12px;text-align:center}
 .frm .upl .v2ic{transform:rotate(180deg);color:var(--pri)}
-@media (min-width:760px){.plans{grid-template-columns:repeat(3,1fr)}.pln{grid-template-columns:22px 1fr;row-gap:4px}.pln b{grid-column:1/-1;text-align:center;font-size:19px}}
+@media (min-width:760px){.plans{grid-template-columns:repeat(4,1fr)}.pln{grid-template-columns:22px 1fr;row-gap:4px}.pln b{grid-column:1/-1;text-align:center;font-size:19px}}
 /* reading card: small label, smaller text that always shows whole; phone Home takes exactly the screen, the reading card gives way */
 .hcont em{font:700 12px var(--ui);font-style:normal;color:var(--pri);letter-spacing:.3px}
 .hcont .ph{inset:0 0 0 46%}.hcont .ph::after{background:linear-gradient(90deg,var(--sf) 0,transparent 55%)}

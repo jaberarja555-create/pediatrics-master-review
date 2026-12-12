@@ -107,10 +107,16 @@
   "old_until": "2026-12-12T23:59:59+02:00",
   "plans": [
    {
+    "id": "m1",
+    "ar": "شهر",
+    "en": "1 month",
+    "price": "15,000 SD"
+   },
+   {
     "id": "month",
     "ar": "3 أشهر",
     "en": "3 months",
-    "price": "15,000 SD"
+    "price": "30,000 SD"
    },
    {
     "id": "year",
