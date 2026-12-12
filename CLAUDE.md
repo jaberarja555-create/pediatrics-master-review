@@ -558,6 +558,6 @@ Obstetrics short text ≈ 348 words a page. Rule of thumb: ~300 words a page wit
 
 ## HANDOVER 2 (12 Dec 2026, evening): print books
 Read the section «HANDOVER 2» at the end of medicine-master-review/CLAUDE.md (branch ccr-6365750d-48evi6): the owner's latest instructions
-Owner (latest): remove unpopular, non-examined topics (poisoning, snake/scorpion bites, also in Pediatrics) instead of shortening important topics.
+Owner (latest): remove unpopular, non-examined topics (poisoning, snake/scorpion bites, also in Pediatrics) instead of shortening important topics. Owner confirmed: app AND pdf; ETAT and status epilepticus move to related chapters (details in medicine CLAUDE.md).
 (Medicine: emergency chapter removed, shock / sepsis and septic shock / anaphylaxis move to Cardiology, poisoning and bites dropped;
 ≤ 250 pages is a target, not a reason to cut content), the state of each print book and the commands.
