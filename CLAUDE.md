@@ -512,7 +512,7 @@ push with `git -c push.negotiate=true push -u origin ccr-6365750d-48evi6`). Noth
 |---|---|---|---|---|
 | Obstetrics | `PART=main python3 tools/print/build.py 1 2 3 4 5 6 && node tools/print/render.js` | **175 (done)** | ≤ 250 | nothing; OSCE part below |
 | Surgery | `PART=main python3 tools/print/build.py && node tools/print/render.js` (`QUICK=1` = one layout, prints pages per chapter, ~1 min) | 359 body | ~200–240 | print-only short texts `content/print/short/<id>.html` for chapters 2–17 (chapter 1 done: 25 → 16 pages); about −35 % wording, fewer pictures/boxes, as Obstetrics |
-| Medicine | `PART=main python3 tools/print/build.py && node tools/print/render.js` | 274 (3 front + 2 Contents + 268 body) | ≤ 250 | look at the PDF (fonts `pdffonts` = only CID TrueType, layout); cut ~30 pages: short texts for the biggest chapters (QUICK pages: 1 Cardiology 46, 6 Infectious 33, 2 Resp 35, 7 Endo 30, 5 Neuro 27) |
+| Medicine | `PART=main python3 tools/print/build.py && node tools/print/render.js` | 274 (3 front + 2 Contents + 268 body) | ≤ 250 | look at the PDF (fonts `pdffonts` = only CID TrueType, layout); cut ~25 pages with print-only short texts (model: medicine content/print/short/acs.html, −15 % words = −1 page); see the Medicine CLAUDE.md |
 | Pediatrics | `PRINT=1 PART=main python3 tools/nd/build.py && node tools/nd/print.js` (`QUICK=1` too) | 288 body (QUICK) | ≤ 250 | full print.js run not tried yet; then: let a topic run on after the previous one (as Surgery `TTROOM`), maybe 10.4 pt, an Abbreviations list (others have one), shortening; ask the owner whether chapter 16 Drugs stays (it was archived for the House Officer handbook in Obstetrics and Surgery) |
 
 **Tools made (12 Dec 2026):**
