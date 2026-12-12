@@ -1869,6 +1869,11 @@ table.refs tr:nth-child(odd) td { background:#f7f8fc; }
 .bk mark.uhl.dk:not(.ur):not(.uk):not(.ub):not(.uo):not(.hs2){background:color-mix(in srgb,var(--hc) 42%,transparent)}
 .bk mark.uhl.dk.n{background:rgba(253,224,71,.3)}
 .bk mark.uhl.dk *{color:inherit}
+
+/* Speed (owner, 12 Nov 2026): each page is its own layout island, so a change inside one page never re-lays out the book,
+   and pages off the screen are not rendered at all (html.lz = pages built on demand, see app.js LAZY) */
+.pw{contain:strict}
+html.lz .pw{content-visibility:auto}
 /* fp:start — front pages in the poster design (tools/frontpages.py; do not edit by hand) */
 .fp{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:space-between;padding:28px 42px 54px;box-sizing:border-box;direction:rtl;text-align:right;font-family:'Cairo','Inter',sans-serif;color:#1d2622;
   --fpd:#0E472C;--fpp:#1E7A4C;--fps:#D5EEDF;--fpb:#F0F7F3;--fpbd:#CFE4D7;--fpg:#C9A24A;
@@ -1989,8 +1994,3 @@ table.refs tr:nth-child(odd) td { background:#f7f8fc; }
 .fpimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .page:has(>.fp.fpimg) .ftr{display:none}
 /* fp:end */
-
-/* Speed (owner, 12 Nov 2026): each page is its own layout island, so a change inside one page never re-lays out the book,
-   and pages off the screen are not rendered at all (html.lz = pages built on demand, see app.js LAZY) */
-.pw{contain:strict}
-html.lz .pw{content-visibility:auto}

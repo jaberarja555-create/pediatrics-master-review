@@ -27,7 +27,7 @@ MED_CSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'med.css
 # numbered OSCE_NO as a chapter of the OSCE book.
 PRINT = bool(os.environ.get('PRINT'))
 PART = os.environ.get('PART', '')
-OSCE_CH = [15]
+OSCE_CH = [14]
 OSCE_NO = int(os.environ.get('OSCE_NO', '0') or 0)
 SLIM_CSS = r"""
 .pg>h2{font-size:11.8pt!important;line-height:1.2!important}.pg>h2 .sn{padding:1mm 4.2mm 1mm 2.4mm!important}

@@ -196,64 +196,71 @@
      "sub": "Fever without focus · prolonged fever"
     },
     {
-     "id": "malaria",
+     "id": "etat",
      "no": "5.2",
+     "title": "Triage & the Seriously Ill Child",
+     "short": "ETAT",
+     "sub": "ETAT · ABCD · shock"
+    },
+    {
+     "id": "malaria",
+     "no": "5.3",
      "title": "Malaria",
      "short": "Malaria",
      "sub": "Severe malaria · artesunate · ACT"
     },
     {
      "id": "meningitis",
-     "no": "5.3",
+     "no": "5.4",
      "title": "Meningitis & Encephalitis",
      "short": "Meningitis",
      "sub": "CSF findings · antibiotics · complications"
     },
     {
      "id": "exanthems",
-     "no": "5.4",
+     "no": "5.5",
      "title": "Measles & Childhood Rashes",
      "short": "Rashes",
      "sub": "Measles · chickenpox · scarlet fever · mumps · EBV"
     },
     {
      "id": "tb",
-     "no": "5.5",
+     "no": "5.6",
      "title": "Tuberculosis",
      "short": "TB",
      "sub": "Diagnosis in children · regimens · BCG"
     },
     {
      "id": "hiv",
-     "no": "5.6",
+     "no": "5.7",
      "title": "HIV in Children",
      "short": "HIV",
      "sub": "PMTCT · diagnosis · ART"
     },
     {
      "id": "kala-azar",
-     "no": "5.7",
+     "no": "5.8",
      "title": "Visceral Leishmaniasis (Kala-azar)",
      "short": "Kala-azar",
      "sub": "Diagnosis · paromomycin · miltefosine · SSG"
     },
     {
      "id": "typhoid",
-     "no": "5.8",
+     "no": "5.9",
      "title": "Typhoid & Brucellosis",
      "short": "Typhoid",
      "sub": "Enteric fever · brucella"
     },
     {
      "id": "vpd",
-     "no": "5.9",
+     "no": "5.10",
      "title": "Diphtheria, Pertussis, Tetanus & Polio",
      "short": "Vaccine-preventable",
      "sub": "Clinical clues · treatment · prevention"
     },
     {
      "id": "parasites",
-     "no": "5.10",
+     "no": "5.11",
      "title": "Intestinal Worms, Schistosomiasis & Hydatid",
      "short": "Parasites",
      "sub": "Ascaris · hookworm · giardia · amoeba · bilharzia"
@@ -530,22 +537,29 @@
      "sub": "Seizure types · syndromes · drugs"
     },
     {
-     "id": "cp",
+     "id": "status",
      "no": "11.3",
+     "title": "Status Epilepticus & the Unconscious Child",
+     "short": "Status",
+     "sub": "Seizure protocol · coma · raised ICP"
+    },
+    {
+     "id": "cp",
+     "no": "11.4",
      "title": "Cerebral Palsy",
      "short": "Cerebral palsy",
      "sub": "Types · causes · care"
     },
     {
      "id": "hydrocephalus",
-     "no": "11.4",
+     "no": "11.5",
      "title": "Hydrocephalus & Neural Tube Defects",
      "short": "Hydrocephalus",
      "sub": "Spina bifida · VP shunt"
     },
     {
      "id": "neuromuscular",
-     "no": "11.5",
+     "no": "11.6",
      "title": "Acute Flaccid Paralysis & Neuromuscular Disorders",
      "short": "AFP",
      "sub": "GBS · polio · Duchenne"
@@ -628,44 +642,6 @@
   },
   {
    "no": 14,
-   "title": "Emergencies & Poisoning",
-   "short": "Emergencies",
-   "tab": "ER",
-   "color": "#a61b1b",
-   "part": "Emergencies",
-   "topics": [
-    {
-     "id": "etat",
-     "no": "14.1",
-     "title": "Triage & the Seriously Ill Child",
-     "short": "ETAT",
-     "sub": "ETAT · ABCD · shock"
-    },
-    {
-     "id": "status",
-     "no": "14.2",
-     "title": "Status Epilepticus & the Unconscious Child",
-     "short": "Status",
-     "sub": "Seizure protocol · coma · raised ICP"
-    },
-    {
-     "id": "poisoning",
-     "no": "14.3",
-     "title": "Poisoning",
-     "short": "Poisoning",
-     "sub": "Paracetamol · kerosene · organophosphate · iron"
-    },
-    {
-     "id": "bites",
-     "no": "14.4",
-     "title": "Snake & Scorpion Envenomation",
-     "short": "Bites",
-     "sub": "Antivenom · local care"
-    }
-   ]
-  },
-  {
-   "no": 15,
    "title": "Clinical Examination & OSCE",
    "short": "OSCE",
    "tab": "OSCE",
@@ -674,28 +650,28 @@
    "topics": [
     {
      "id": "history",
-     "no": "15.1",
+     "no": "14.1",
      "title": "Pediatric History Taking",
      "short": "History",
      "sub": "Order of the history · Arabic questions · the summary"
     },
     {
      "id": "osce-hx-newborn",
-     "no": "15.2",
+     "no": "14.2",
      "title": "Focused Histories: Newborn & Infant",
      "short": "Newborn histories",
      "sub": "Neonatal jaundice · neonatal sepsis · malnutrition · diarrhoea"
     },
     {
      "id": "osce-hx-child",
-     "no": "15.3",
+     "no": "14.3",
      "title": "Focused Histories: Common Complaints",
      "short": "Child histories",
      "sub": "Cough · convulsions · bleeding · pallor · swelling · joints"
     },
     {
      "id": "osce-growth",
-     "no": "15.4",
+     "no": "14.4",
      "title": "General Examination, Growth & Development",
      "short": "General & growth",
      "sub": "Vital signs · anthropometry · growth chart · short stature · development"
@@ -705,53 +681,53 @@
      "title": "Respiratory System Examination",
      "short": "Respiratory",
      "sub": "Steps · findings · model presentation",
-     "no": "15.5"
+     "no": "14.5"
     },
     {
      "id": "osce-cvs",
      "title": "Cardiovascular System Examination",
      "short": "Cardiovascular",
      "sub": "Pulses · precordium · murmurs of common lesions",
-     "no": "15.6"
+     "no": "14.6"
     },
     {
      "id": "osce-abdomen",
      "title": "Abdominal Examination",
      "short": "Abdomen",
      "sub": "Liver and spleen · spleen or kidney · hepatosplenomegaly",
-     "no": "15.7"
+     "no": "14.7"
     },
     {
      "id": "osce-neuro",
-     "no": "15.8",
+     "no": "14.8",
      "title": "Nervous System & Special Examinations",
      "short": "Neuro & special",
      "sub": "Limbs · cerebral palsy · hydrocephalus · rickets · Down syndrome · anaemia"
     },
     {
      "id": "osce-newborn",
-     "no": "15.9",
+     "no": "14.9",
      "title": "Newborn Examination & Neonatal Resuscitation",
      "short": "Newborn",
      "sub": "Newborn check · resuscitation on the manikin · intubation"
     },
     {
      "id": "osce-dehydration",
-     "no": "15.10",
+     "no": "14.10",
      "title": "Dehydration & Malnutrition Assessment",
      "short": "Dehydration & SAM",
      "sub": "Signs of dehydration · Plans A–C · examination in SAM"
     },
     {
      "id": "osce-counsel",
-     "no": "15.11",
+     "no": "14.11",
      "title": "Counselling Stations",
      "short": "Counselling",
      "sub": "Immunization · febrile convulsion · epilepsy · diabetes · Down syndrome · asthma · ORS"
     },
     {
      "id": "osce-data",
-     "no": "15.12",
+     "no": "14.12",
      "title": "Data Interpretation & Spotters",
      "short": "Data & spotters",
      "sub": "CSF · blood counts · X-rays · instruments · pictures"
@@ -759,7 +735,7 @@
    ]
   },
   {
-   "no": 16,
+   "no": 15,
    "title": "Pediatric Drugs & Doses",
    "short": "Drugs",
    "tab": "Drugs",
@@ -767,7 +743,7 @@
    "topics": [
     {
      "id": "drugs",
-     "no": "16.1",
+     "no": "15.1",
      "title": "Pediatric Drugs & Doses",
      "short": "Drugs",
      "sub": "Use · dose per kg · frequency · duration · side effects"
@@ -792,7 +768,6 @@
    "dm",
    "genetics",
    "limp",
-   "etat",
    "history"
   ],
   "free_cards": "all",
