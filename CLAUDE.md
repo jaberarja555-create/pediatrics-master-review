@@ -545,3 +545,13 @@ Obstetrics short text ≈ 348 words a page. Rule of thumb: ~300 words a page wit
 **Order of work:** 1) Medicine to ≤ 250 (closest), 2) Pediatrics full run + reductions, 3) Surgery short texts ch 2–17, 4) OSCE book,
 5) send the owner the five PDFs with a short Arabic report. Checks for every PDF: `pdffonts` only CID TrueType; no text past a page foot
 (render stops); no picture lost from its text; titles not at the foot.
+
+**Owner, 12 Dec 2026 (latest, overrides «remove the chapter beginning pages»): KEEP THE CHAPTER COVERS in every print book.**
+- Surgery and Medicine (tools/print/build.py `opener()` now writes only a slim band): bring back the full chapter cover page on its own
+  page (picture, Part, Chapter N, title, «In this chapter» with topic pages), as in the Obstetrics print book; the old cover code is in
+  the git history just before the commit that made the slim band. Pediatrics (tools/nd/build.py, `PRINT=1` writes `cov slim`): use the
+  normal `cov` chapter cover in print too.
+- Each cover adds about one page per chapter (Surgery +17, Medicine +10, Pediatrics +15), so the print-only text cuts must be that much larger.
+- Why Surgery and Pediatrics PDFs were not delivered yet: both are far above 250 pages (Surgery 359 body pages, Pediatrics about 288) and
+  can only come down by rewriting each topic as a print-only short text (Surgery about −35 % words in chapters 2–17, Pediatrics about −20 %);
+  that is many hours of topic-by-topic work and the previous account's limit ran out first. Medicine: acs and malaria short texts done.
