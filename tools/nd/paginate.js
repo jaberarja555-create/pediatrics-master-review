@@ -9,7 +9,7 @@
 //    (never past a section title); a picture a little too tall is made up to 25 % smaller instead; two paired boxes may come apart;
 //  · what is still left at the foot of a page is shared out between the blocks of that page (at most SPREAD each), so pages end level.
 window.paginate = function () {
-  const MM = 96 / 25.4, HMAX = window.__hmax || 1046, MINTOPIC = 70 * MM, SPREAD = 16, LXPAGE = 4;
+  const MM = 96 / 25.4, HMAX = window.__hmax || 1046, MINTOPIC = (window.__runon ? 105 : 70) * MM, SPREAD = 16, LXPAGE = 4;
   // H = where the current topic's pages are cut: HMAX, or less when pages.js shares a topic out more evenly (window.__hlim per topic,
   // window.__hall for every topic) so that no section ends with a few lines at the top of a page; the page fill still goes to HMAX
   const HLIM = window.__hlim || {}, HALL = window.__hall || 1, CUTX = window.__cutx || {};

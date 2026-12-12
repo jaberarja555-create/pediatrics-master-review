@@ -29,6 +29,16 @@ PRINT = bool(os.environ.get('PRINT'))
 PART = os.environ.get('PART', '')
 OSCE_CH = [14]
 OSCE_NO = int(os.environ.get('OSCE_NO', '0') or 0)
+# owner, 12 Dec 2026 (print book): the chapters in this order, plain names (no «& Hepatology», «Respiratory System»), Genetics and
+# Neonatology inside General Pediatrics, no drugs chapter. [new title, app chapters whose topics it holds, app chapter of its cover picture]
+PRINT_PLAN = [('Cardiology', [8]), ('Pulmonology', [7]), ('Nephrology', [10]), ('Gastroenterology', [6]), ('Neurology', [11]),
+              ('Infectious Diseases', [5]), ('Endocrinology', [12]), ('Hematology', [9]), ('Rheumatology', [13]),
+              ('General Pediatrics', [1, 2, 4, 3])]
+# owner, 12 Dec 2026: «some pictures look very AI, especially the cyanotic child: better to remove them»; solid-tumours_wilms_ct.jpg is
+# the raccoon-eyes photo again, not a CT (print only; the app keeps its pictures until the owner decides)
+PRINT_DROP = {'cyanotic_central_cyanosis.jpg', 'cyanotic_squatting.jpg', 'cyanotic_polycythaemia.jpg', 'solid-tumours_wilms_ct.jpg',
+              'ftt_constitutional.jpg', 'haemolytic_thal_face.jpg', 'upper-airway_tripod.jpg', 'solid-tumours_burkitt_jaw.jpg'}
+XREF = {}           # app topic number → print topic number (cross-references such as «(8.5)» in the text)
 SLIM_CSS = r"""
 .pg>h2{font-size:11.8pt!important;line-height:1.2!important}.pg>h2 .sn{padding:1mm 4.2mm 1mm 2.4mm!important}
 .pg>.box .bh{margin-bottom:1.2mm}
@@ -74,6 +84,9 @@ def palette(c):
 def figure_of(photos, many):
     """div.photo (one) or div.photos (several) → figure.bf with its pictures in one row and one caption"""
     fps, caps = [], []
+    if PRINT:
+        photos = [ph for ph in photos if ph.find('img') is not None and os.path.basename(ph.find('img').get('src', '')) not in PRINT_DROP]
+        many = many and len(photos) > 1
     for k, ph in enumerate(photos):
         img = ph.find('img')
         if img is None:
@@ -101,10 +114,14 @@ def convert(el):
         f = figure_of(ph.select('div.photo'), True)
         if f is not None:
             ph.replace_with(f)
+        elif PRINT:
+            ph.decompose()          # every picture of the row was left out of the print book
     for ph in el.select('div.photo'):
         f = figure_of([ph], False)
         if f is not None:
             ph.replace_with(f)
+        elif PRINT:
+            ph.decompose()
     for b in el.select('div.box.mnem') + ([el] if el.name == 'div' and 'mnem' in el.get('class', []) else []):
         pass    # mnemonic boxes keep their class (own colour in the CSS below)
     if el.name == 'p' and 'lead' in el.get('class', []):
@@ -131,8 +148,11 @@ def ncols(t):
 
 
 def pairable(text):
-    """text that can stand beside a picture: no table of four or more columns (it needs the full width)"""
+    """text that can stand beside a picture: no table of four or more columns (it needs the full width); in print no table at all
+    (owner, 12 Dec 2026: a table beside a picture went on under it at another width: «very unorganized»)"""
     for x in text:
+        if PRINT and (x.name == 'table' or x.find('table') is not None):
+            return False
         for t in ([x] if x.name == 'table' else []) + x.find_all('table'):
             if ncols(t) >= 4:
                 return False
@@ -186,10 +206,70 @@ def flatten(el):
     return [el]
 
 
+XLOG = []
+
+
+def xref(src, tid):
+    """«(8.5)», «see 5.6 and 5.9», «(portal hypertension, 6.7)»: app topic numbers in the text become the print numbers"""
+    def rep(m):
+        old = m.group(2)
+        if old not in XREF:
+            XLOG.append((tid, m.group(0), 'kept'))
+            return m.group(0)
+        XLOG.append((tid, m.group(0), XREF[old]))
+        return m.group(1) + XREF[old]
+    return re.sub(r'((?:\(|\(see |, |see |and |or )\s?)(\d{1,2}\.\d{1,2})(?=\)|,|;| and | or )', rep, src)
+
+
+def group_figures(root):
+    """print (owner, 12 Dec 2026: pictures one under another, each in its own row, «disorganised together in pages»): single pictures
+    that follow one another become one figure, side by side (a), (b), (c), at most 3 in a row; a picture between two parts of one table
+    goes after the table, so the table stays one"""
+    def single(f):
+        return is_fig(f) and len(f.select('.fp')) == 1 and f.select_one('.fk') is None and f.find('img') is not None
+    for f in list(root.find_all('figure')):
+        a, b = f.find_previous_sibling(), f.find_next_sibling()
+        if a is not None and b is not None and a.name == 'table' and b.name == 'table' and ncols(a) == ncols(b):
+            b.insert_after(f.extract())
+    for sec in root.find_all('section'):
+        kids = [k for k in sec.children if isinstance(k, Tag)]
+        runs, cur = [], []
+        for k in kids:
+            if single(k): cur.append(k)
+            else:
+                if len(cur) > 1: runs.append(cur)
+                cur = []
+        if len(cur) > 1: runs.append(cur)
+        for run in runs:
+            n = len(run)
+            sizes = [n] if n <= 3 else ([2, 2] if n == 4 else [3] * (n // 3) + ([n % 3] if n % 3 else []))
+            if n > 4 and n % 3 == 1: sizes[-2:] = [2, 2]
+            k = 0
+            for sz in sizes:
+                grp = run[k:k + sz]; k += sz
+                if len(grp) == 1: continue
+                first = grp[0]
+                fps, caps = first.select_one('.fps'), []
+                for j, f in enumerate(grp):
+                    fp = f.select_one('.fp')
+                    tag = root.new_tag('span', attrs={'class': 'fk'}); tag.string = 'abcdefgh'[j]
+                    fp.append(tag)
+                    cap = f.find('figcaption')
+                    txt = ''.join(str(c) for c in cap.contents if not (isinstance(c, Tag) and 'fn' in c.get('class', []))).strip() if cap else ''
+                    caps.append('(%s) %s' % ('abcdefgh'[j], txt))
+                    if j: fps.append(fp.extract()); f.decompose()
+                cap = first.find('figcaption')
+                cap.clear()
+                fn = root.new_tag('span', attrs={'class': 'fn'}); fn.string = 'Figure'
+                cap.append(fn); cap.append(BeautifulSoup(' ' + ' '.join(caps), 'html.parser'))
+
+
 def topic_blocks(tid):
     """the topic's sections, joined across the old pages: [(title or None, [elements])], and its Key numbers rows"""
     short = os.path.join(CONTENT, 'print', 'short', tid + '.html')     # print-only short text (owner, 12 Dec 2026: print ≤ 250 pages)
     src = open(short if PRINT and os.path.exists(short) else os.path.join(CONTENT, 'topics', tid + '.html'), encoding='utf-8').read()
+    if XREF:
+        src = xref(src, tid)
     pages = re.findall(r'<page sub="(.*?)"( layout="mosaic")?>(.*?)</page>', src, re.S)
     secs, numbers = [], []
     for sub, mosaic, body in pages:
@@ -297,6 +377,8 @@ def topic_html(t, ch):
         if tds:
             tds[0]['class'] = ['hl']
     tidy(root, ch)
+    if PRINT:
+        group_figures(root)
     join_tables(root)
     tidy_labels(root)
     tidy_boxes(root)
@@ -316,7 +398,18 @@ def build(chs):
         if c.get('part'):
             part = c['part']
         parts[c['no']] = part
-    for ch in book['chapters']:
+    chapters = book['chapters']
+    if PRINT and PART != 'osce':
+        byno = {c['no']: c for c in book['chapters']}
+        chapters = []
+        for n, (title, olds) in enumerate(PRINT_PLAN, 1):
+            tps = [t for o in olds for t in byno[o]['topics']]
+            new = []
+            for k, t in enumerate(tps, 1):
+                XREF[t['no']] = '%d.%d' % (n, k)
+                new.append(dict(t, no='%d.%d' % (n, k)))
+            chapters.append(dict(byno[olds[0]], no=n, title=title, topics=new, cover=olds[0], part=None, poster=None))
+    for ch in chapters:
         if ch.get('edition', 1) != 1 or (chs and ch['no'] not in chs):
             continue
         if (PART == 'main' and ch['no'] in OSCE_CH) or (PART == 'osce' and ch['no'] not in OSCE_CH):
@@ -328,7 +421,7 @@ def build(chs):
             continue
         name = re.sub(r'<[^>]+>', '', ch['title'])
         h = ['<section class="chap c%d" style="%s" data-head="Chapter %d · %s">' % (ch['no'], palette(ch['color']), ch['no'], html.escape(name))]
-        pic = 'chcover_%d.jpg' % ch['no']
+        pic = 'chcover_%d.jpg' % ch.get('cover', ch['no'])
         many = len(tps) > 5
         poster = ch.get('poster') and os.path.exists(os.path.join(CONTENT, 'img', ch['poster']))   # the owner's poster opens the chapter (build.py)
         cpic = ('<div class="cpic"><img src="%s%s" alt=""></div>' % (IMG, pic) if os.path.exists(os.path.join(CONTENT, 'img', pic))
@@ -358,6 +451,8 @@ def build(chs):
     os.makedirs(OUT, exist_ok=True)
     p = os.path.join(OUT, ('pd_print%s.html' % ('_osce' if PART == 'osce' else '')) if PRINT else 'pd.html')
     open(p, 'w', encoding='utf-8').write(doc)
+    if XLOG:
+        json.dump(XLOG, open(os.path.join(OUT, 'xref.json'), 'w'), indent=0, ensure_ascii=False)
     print(p)
 
 
