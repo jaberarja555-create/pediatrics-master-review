@@ -497,3 +497,51 @@ https://srg.studentmasterreview.com and https://ped.studentmasterreview.com (Wor
   section, up to the next box, table or title (at most `EXPLMAX` 420 px), are not cut from it: the page is first set a little closer
   (`--px` down to −2.5, kept as `data-sq` through the page fill) and the picture made up to 15 % smaller (`figScale`); if that is not enough,
   the picture opens the next page with its title and its text. Text after a picture is no longer moved up before it to fill a page.
+
+## HANDOVER (12 Dec 2026): print books without OSCE, ≤ 250 pages each, + one small OSCE book — unfinished, continue here
+Owner (12 Dec 2026, after the Surgery print cost came out high): «I want all the OSCE to be as one separate pdf book … make pdf print for
+all obstetric, surgery, pediatric and medicine without OSCE and try to make the pages like 200 for each book, and small OSCE book … 200 or
+250 is the maximum for the books». How to shorten = his Obstetrics rule (1 Dec 2026): «keep the facts as much as possible, reduce the
+wording, the unnecessary pictures and other things». Shortening is PRINT ONLY (the app keeps its full text). Every number of the app topic
+must stay in the print text (`python3 tools/print/numcheck.py <topic ids>` in Surgery/Medicine: every number of the app topic main column must be found in content/print/short/<id>.html).
+Work branch in all four repos: `ccr-6365750d-48evi6` (Medicine's own branch is ccr-38b3f943-ba1ode; this work is on ccr-6365750d-48evi6,
+push with `git -c push.negotiate=true push -u origin ccr-6365750d-48evi6`). Nothing goes to a live branch without the owner's word.
+
+**State per book (whole PDF pages = front + Contents + body):**
+| Book | Command (main book, no OSCE) | Now | Target | What is left |
+|---|---|---|---|---|
+| Obstetrics | `PART=main python3 tools/print/build.py 1 2 3 4 5 6 && node tools/print/render.js` | **175 (done)** | ≤ 250 | nothing; OSCE part below |
+| Surgery | `PART=main python3 tools/print/build.py && node tools/print/render.js` (`QUICK=1` = one layout, prints pages per chapter, ~1 min) | 359 body | ~200–240 | print-only short texts `content/print/short/<id>.html` for chapters 2–17 (chapter 1 done: 25 → 16 pages); about −35 % wording, fewer pictures/boxes, as Obstetrics |
+| Medicine | `PART=main python3 tools/print/build.py && node tools/print/render.js` | 274 (3 front + 2 Contents + 268 body) | ≤ 250 | look at the PDF (fonts `pdffonts` = only CID TrueType, layout); cut ~30 pages: short texts for the biggest chapters (QUICK pages: 1 Cardiology 46, 6 Infectious 33, 2 Resp 35, 7 Endo 30, 5 Neuro 27) |
+| Pediatrics | `PRINT=1 PART=main python3 tools/nd/build.py && node tools/nd/print.js` (`QUICK=1` too) | 288 body (QUICK) | ≤ 250 | full print.js run not tried yet; then: let a topic run on after the previous one (as Surgery `TTROOM`), maybe 10.4 pt, an Abbreviations list (others have one), shortening; ask the owner whether chapter 16 Drugs stays (it was archived for the House Officer handbook in Obstetrics and Surgery) |
+
+**Tools made (12 Dec 2026):**
+- Surgery and Medicine share the SAME print tools (book-neutral): `tools/print/{build.py, paginate.js, render.js, print.css, frontmatter.js,
+  fixes.py}` + per-book `content/print/print.json` ({name, subject, edition, year, stem, pdf, print_color, osce: [chapter nos], front_ids,
+  cover_app, cover_print}). Medicine got a copy of Surgery's (fixes.py emptied, hardwords.json = Surgery's list for now: make a medicine
+  list). `PART=main` leaves out the chapters in `osce`; `PART=osce` builds only them, numbered `OSCE_NO` (env), with no abbreviations;
+  render.js then takes `START` (first page number) and writes `build/print/<stem>_osce.pdf` + `<stem>_osce.json` (pages, start, chapters with
+  their pages) and stops (no front pages). Running head in osce mode «OSCE Master Review · 1st edition».
+- Obstetrics: `PART` in tools/print/build.py drops (main) or keeps only (osce) the short-text `<sec>` whose title matches «(OSCE» or «OSCE
+  station» (PPH, eclampsia, shoulder dystocia, cord prolapse drills; normal delivery, episiotomy, partogram, CTG stations); chapter 7 is the
+  OSCE chapter. **render.js has no PART/START yet** (add as in Surgery before making the OSCE book).
+- Pediatrics: `tools/nd/build.py` with `PRINT=1` = A4 print (no med.css, slim chapter band instead of the chapter cover, writes
+  build/nd/pd_print.html; `PART`, `OSCE_CH=[15]`, `OSCE_NO`); `tools/nd/paginate.js` takes `window.__hmax` (A4 = 992) and puts the slim band
+  at the top of the chapter's first page; new `tools/nd/print.js` = A4 render (drawing sizes, per-topic search like pages.js, running head,
+  `START`, checks, front = cover5.jpg + frontmatter.js + one-page Contents) → `build/nd/Pediatric_Master_Review.pdf`; PART osce →
+  `pd_osce.pdf/json`. Front texts `content/print/front.json` (8 reviewers from page 004; OSCE named as a separate book).
+- `tools/print/frontmatter.js` is the same file in the four repos (Reviewers page only when front.json has reviewers).
+- Front texts of every book say the OSCE stations are in the separate book «OSCE Master Review».
+
+**The OSCE book (not started):** run each book with PART=osce and running page numbers (START = 1 + pages before), e.g. Obstetrics (ch 7 +
+the station sections, grouped into OSCE topics), Surgery ch 18 (~11k words ≈ 38 pages), Medicine ch 11, Pediatrics ch 15; then a small combiner
+script (in obstetrics tools/print, e.g. osce_book.py) that makes a cover + Contents from the four `*_osce.json` files (Part I Obstetrics …
+Part IV Pediatrics) and merges the PDFs (pypdf). Keep it small: Arabic only in the general frames (opening/closing, history frame,
+counselling), condition stations as English «Ask | Points toward» tables, few photos (Obstetrics precedent, CLAUDE.md "About 200 pages").
+
+**Word counts** (app text, all chapters): Surgery 117.8k (OSCE 10.8k), Medicine 85.8k (OSCE 7.9k), Pediatrics 75.2k (OSCE 11.4k, drugs 1.8k);
+Obstetrics short text ≈ 348 words a page. Rule of thumb: ~300 words a page with pictures and tables.
+
+**Order of work:** 1) Medicine to ≤ 250 (closest), 2) Pediatrics full run + reductions, 3) Surgery short texts ch 2–17, 4) OSCE book,
+5) send the owner the five PDFs with a short Arabic report. Checks for every PDF: `pdffonts` only CID TrueType; no text past a page foot
+(render stops); no picture lost from its text; titles not at the foot.

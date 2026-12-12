@@ -9,7 +9,7 @@
 //    (never past a section title); a picture a little too tall is made up to 25 % smaller instead; two paired boxes may come apart;
 //  · what is still left at the foot of a page is shared out between the blocks of that page (at most SPREAD each), so pages end level.
 window.paginate = function () {
-  const MM = 96 / 25.4, HMAX = 1046, MINTOPIC = 70 * MM, SPREAD = 16, LXPAGE = 4;
+  const MM = 96 / 25.4, HMAX = window.__hmax || 1046, MINTOPIC = 70 * MM, SPREAD = 16, LXPAGE = 4;
   // H = where the current topic's pages are cut: HMAX, or less when pages.js shares a topic out more evenly (window.__hlim per topic,
   // window.__hall for every topic) so that no section ends with a few lines at the top of a page; the page fill still goes to HMAX
   const HLIM = window.__hlim || {}, HALL = window.__hall || 1, CUTX = window.__cutx || {};
@@ -372,9 +372,11 @@ window.paginate = function () {
   document.querySelectorAll('section.chap').forEach(chap => {
     H = HT = HMAX;
     const cov = chap.querySelector('.cov');
-    if (cov) newPage(chap).appendChild(cov);
+    const slim = cov && cov.matches('.slim');      // print book: a slim band at the top of the chapter's first page, no cover page
+    if (cov && !slim) newPage(chap).appendChild(cov);
+    let pg0 = null; if (slim) { pg0 = newPage(chap); pg0.appendChild(cov); }
     const bl = blocksOf(chap);
-    let pg = newPage(chap);
+    let pg = pg0 || newPage(chap);
     const D = window.__dbg ? (...a) => window.__dbg.push(a.join(' ')) : () => {};
     const nm = b => (b.tagName + '.' + b.className + ' ' + (b.textContent || '').trim().slice(0, 40)).replace(/\s+/g, ' ');
     const turn = (why) => { D('TURN', sheets.length, why || '', 'used', Math.round(used(pg))); pg.dataset.mid = '1'; pg = newPage(chap); };     // filled and spread when every page is made
@@ -394,7 +396,7 @@ window.paginate = function () {
       if (keepNext(b, bl[i + 1])) {
         let j = i; while (j < bl.length && keepNext(bl[j], bl[j + 1])) j++;
         if (b.matches('.tt')) H = HT = Math.round(HMAX * (HLIM[b.dataset.tp] || HALL));
-        if (b.matches('.tt') && pg.children.length) pg = newPage(chap);     // every topic starts on a new page (owner, 29 Nov 2026)
+        if (b.matches('.tt') && pg.children.length && !(pg.children.length === 1 && pg.firstElementChild.matches('.cov.slim'))) pg = newPage(chap);     // every topic starts on a new page (owner, 29 Nov 2026)
         const chain = bl.slice(i, j), next = bl[j], before = pg.children.length;
         chain.forEach(c => pg.appendChild(c));
         let ok = fits(pg);
@@ -536,7 +538,7 @@ window.paginate = function () {
   // «why is the text forced up there, small and congested, while there is empty space»), then a little between the blocks (at most
   // SPREAD each: the owner finds big gaps between boxes and under titles annoying)
   sheets.forEach(pg => {
-    if (!pg.querySelector('.cov,.gll,.abl') && pg.children.length) {
+    if (!pg.querySelector('.cov:not(.slim),.gll,.abl') && pg.children.length) {
       const kids = [...pg.children];
       const set = d => kids.forEach(k => k.style.setProperty('--px', d));
       let lo = pg.dataset.sq ? +pg.dataset.sq : 0, hi = LXPAGE;      // a page set closer keeps at least that

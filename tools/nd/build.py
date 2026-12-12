@@ -21,6 +21,21 @@ OUT = os.path.join(ROOT, 'build', 'nd')
 CSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'print.css'), encoding='utf-8').read()
 # the Medicine book's page (owner, 10 Dec 2026), loaded last so it wins over print.css and EXTRA_CSS
 MED_CSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'med.css'), encoding='utf-8').read()
+# PRINT=1: the A4 print book (owner, 12 Dec 2026: «pdf print for obstetric, surgery, pediatric and medicine without OSCE, about 200 pages,
+# and a small OSCE book»): the Obstetrics print design as it is (no med.css), each chapter opened by a slim band instead of a cover page,
+# written to build/nd/pd_print.html (tools/nd/print.js makes the PDF). PART=main leaves out the OSCE chapter (15), PART=osce keeps only it,
+# numbered OSCE_NO as a chapter of the OSCE book.
+PRINT = bool(os.environ.get('PRINT'))
+PART = os.environ.get('PART', '')
+OSCE_CH = [15]
+OSCE_NO = int(os.environ.get('OSCE_NO', '0') or 0)
+SLIM_CSS = r"""
+.cov.slim{height:auto;display:block;margin:0 0 4.4mm}
+.cov.slim .chb{display:flex;align-items:center;gap:3.4mm;padding:0 0 2mm;border-bottom:1.6pt solid var(--tb)}
+.cov.slim .cno{flex:none;margin:0;padding:1.4mm 3mm;border-radius:1.4mm;background:var(--tb);color:#fff;font:800 8pt/1 Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.cov.slim h1{flex:1;margin:0;font:800 17pt/1.15 Inter,'Cairo',sans-serif;color:var(--ch-dark)}
+.cov.slim .cpt{flex:none;font:700 7.4pt Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+"""
 
 
 def mix(hex_, other, t):
@@ -253,9 +268,18 @@ def build(chs):
     book = json.load(open(os.path.join(CONTENT, 'book.json'), encoding='utf-8'))
     out, fl = [], 0
     logo = IMG + 'v2_logo.webp'
+    part, parts = None, {}
+    for c in book['chapters']:
+        if c.get('part'):
+            part = c['part']
+        parts[c['no']] = part
     for ch in book['chapters']:
         if ch.get('edition', 1) != 1 or (chs and ch['no'] not in chs):
             continue
+        if (PART == 'main' and ch['no'] in OSCE_CH) or (PART == 'osce' and ch['no'] not in OSCE_CH):
+            continue
+        if PART == 'osce' and OSCE_NO:            # the topics are numbered as a chapter of the OSCE book
+            ch = dict(ch, no=OSCE_NO, title='Pediatrics', topics=[dict(t, no='%d.%s' % (OSCE_NO, t['no'].split('.', 1)[1])) for t in ch['topics']])
         tps = [t for t in ch['topics'] if os.path.exists(os.path.join(CONTENT, 'topics', t['id'] + '.html'))]
         if not tps:
             continue
@@ -266,7 +290,10 @@ def build(chs):
         poster = ch.get('poster') and os.path.exists(os.path.join(CONTENT, 'img', ch['poster']))   # the owner's poster opens the chapter (build.py)
         cpic = ('<div class="cpic"><img src="%s%s" alt=""></div>' % (IMG, pic) if os.path.exists(os.path.join(CONTENT, 'img', pic))
                 else '<div class="cpic cnum"><b>%d</b></div>' % ch['no'])
-        if not poster:
+        if PRINT:
+            h.append('<section class="cov slim"><div class="chb"><span class="cno">Chapter %d</span><h1>%s</h1><span class="cpt">%s</span></div></section>' % (
+                ch['no'], html.escape(name), html.escape('From Pediatric Master Review' if PART == 'osce' else (parts.get(ch['no']) or ''))))
+        elif not poster:
           h.append('<section class="cov"%s><div class="ctop"><img src="%s" alt=""><div><b>%s Master Review</b><span>%s · %s</span></div></div>'
                  '<div class="cno">Chapter %d</div><h1>%s</h1>%s<div class="cin"><h3>In this chapter</h3><ol>%s</ol></div>'
                  '<div class="cbot"><span>%s Master Review</span><span>Chapter %d</span></div></section>' % (
@@ -283,9 +310,9 @@ def build(chs):
         h.append('</section>')
         out.append(''.join(h))
     doc = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Pediatric Master Review · pages</title><style>%s\n%s</style></head>'
-           '<body>%s</body></html>' % (CSS, EXTRA_CSS + '\n' + MED_CSS, ''.join(out)))
+           '<body>%s</body></html>' % (CSS, EXTRA_CSS + '\n' + (SLIM_CSS if PRINT else MED_CSS), ''.join(out)))
     os.makedirs(OUT, exist_ok=True)
-    p = os.path.join(OUT, 'pd.html')
+    p = os.path.join(OUT, ('pd_print%s.html' % ('_osce' if PART == 'osce' else '')) if PRINT else 'pd.html')
     open(p, 'w', encoding='utf-8').write(doc)
     print(p)
 

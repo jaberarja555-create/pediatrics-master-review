@@ -1,0 +1,236 @@
+{
+ "_": "Print book front pages: About the authors, About this edition, Reviewers, References. Drawn by tools/print/frontmatter.js (same file in the Obstetrics, Surgery, Medicine and Pediatrics repos).",
+ "book": "Pediatric Master Review",
+ "edition": "1st edition",
+ "edition_ar": "الطبعة الأولى",
+ "year": "2026",
+ "photo": "content/img/authors.webp",
+ "authors": {
+  "names": [
+   [
+    "د. عبدالجليل عبدالكريم ارجا",
+    "Dr. Abdaljalil Abdalkareem Arja"
+   ],
+   [
+    "د. العباس عبدالرحمن",
+    "Dr. Alabass Abdulrahman"
+   ]
+  ],
+  "line": "خرّيجا كلية الطب، جامعة شندي · مؤسِّسا سلسلة <span class=\"en\">Student Master Note</span>",
+  "sections": [
+   {
+    "t": "من نحن",
+    "p": [
+     "نحن خرّيجا كلية الطب بجامعة شندي، ومؤسِّسا سلسلة <span class=\"en\">Student Master Note</span>. عشنا سنوات الدراسة وسهر الليالي قبل الامتحانات، وأدركنا كيف يتشتّت وقت الطالب بين المراجع المطوّلة والملخّصات المتفرّقة؛ فقرّرنا أن نُعِدّ المرجع الذي تمنّينا أن يكون بين أيدينا حين كنّا طلابًا. وكتاب <span class=\"en\">Pediatric Master Review</span> هو كتاب طب الأطفال في السلسلة، بعد كتابي النساء والتوليد والجراحة."
+    ]
+   },
+   {
+    "cards": [
+     [
+      "رحلة تجمعنا",
+      "جمعتنا الجامعة، وتوطّدت بيننا صداقة تمتدّ لأكثر من ثماني سنوات، أساسها الاحترام والتقدير المتبادل. نعتزّ بقدرات بعضنا، ونتكامل في أفكارنا وجهودنا، ونتشارك رؤية واحدة: أن نقدّم علمًا نافعًا يليق بطالب الطب ويعينه في رحلته."
+     ],
+     [
+      "رسالتنا",
+      "نؤمن بأن الفهم يسبق الحفظ، وبأن المعرفة تكتمل حين ترتبط بالممارسة. نسعى إلى تقريب العلم للطالب، وربط المراجع العالمية بواقع العمل الطبي في السودان، وتوجيه جهده إلى ما ينفعه في دراسته وامتحاناته."
+     ],
+     [
+      "منهجنا في العمل",
+      "نراجع المعلومة، وندقّق العبارة، ونعيد تنظيم المحتوى وتصميمه؛ إيمانًا بأن مشاركة العلم مسؤولية، وأن الطالب يستحق أدوات واضحة ومتقنة. ونرحّب بملاحظات زملائنا وطلابنا وأساتذتنا، ونتعلّم منها لنواصل التطوير."
+     ]
+    ]
+   },
+   {
+    "t": "نيّتنا",
+    "p": [
+     "نسأل الله أن يكون هذا العمل خالصًا لوجهه الكريم، وعلمًا يُنتفع به، وصدقة جارية لنا ولوالدينا وأساتذتنا. فإن وجدت فيه نفعًا فلا تنسنا من دعوة صالحة، وإن وجدت خطأً فأعِنّا على تصحيحه."
+    ],
+    "quote": 1
+   }
+  ]
+ },
+ "about": {
+  "sections": [
+   {
+    "t": "هذه الطبعة",
+    "p": [
+     "تغطّي <b>الطبعة الأولى</b> مادة طب الأطفال لطلاب الطب في <b>15 فصلًا</b>: النمو والتطور والتطعيم، والتغذية، وحديثي الولادة، والوراثة، والأمراض المعدية، والجهاز الهضمي والكبد، والجهاز التنفسي، والقلب، وأمراض الدم، والكلى، والجهاز العصبي، والغدد الصماء، والروماتيزم، والطوارئ والتسمم، وأدوية الأطفال وجرعاتها. أما الفحص السريري ومحطات <span class=\"en\">OSCE</span> فقد جمعناها في كتاب مستقل هو <span class=\"en\">OSCE Master Review</span>.",
+     "المحتوى مبنيّ على أحدث إرشادات منظمة الصحة العالمية والبرامج الوطنية والمراجع المعتمدة. ويُكتب كل اختصار كاملًا أوّل مرة يرد فيها في الفصل، وتُشرح الكلمات الصعبة جدًا بإيجاز عند أوّل ظهور لها، وفي أوّل الكتاب قائمة بالاختصارات كلّها."
+    ]
+   },
+   {
+    "app": 1
+   },
+   {
+    "two": [
+     {
+      "t": "إخلاء المسؤولية",
+      "p": [
+       "هذا الكتاب وسيلة مراجعة لطلاب الطب، ولا يغني عن المراجع الأساسية ولا عن التدريب السريري ولا عن توجيه الأطباء المشرفين.",
+       "الطب علم متجدّد والخطأ وارد؛ لذا يجب التحقق من جرعات الأدوية وخطط العلاج من الإرشادات الحالية وبروتوكولات المستشفى قبل استخدامها مع المرضى. ولا يتحمّل المؤلفان أي مسؤولية عن ضرر أو خسارة تنتج عن استخدام هذا المحتوى."
+      ]
+     },
+     {
+      "t": "حقوق النشر والملكية الفكرية",
+      "cr": 1,
+      "p": [
+       "جميع الحقوق محفوظة للمؤلفَين. هذا الكتاب بكل محتواه — النصوص والجداول والرسومات — ملكية فكرية خاصة بهما، وهو ثمرة سنوات من العمل."
+      ]
+     }
+    ]
+   },
+   {
+    "t": "يُمنع دون إذن مكتوب من المؤلفَين",
+    "ban": 1,
+    "ul": [
+     "نسخ أي جزء من الكتاب أو طباعته أو تصويره أو نشر صور منه.",
+     "تحويله إلى ملف <span class=\"en\">PDF</span> أو أي نسخة إلكترونية أخرى.",
+     "مشاركته في مجموعات واتساب أو تيليجرام أو فيسبوك أو أي منصة أخرى.",
+     "بيعه أو توزيعه أو استخدامه في دورات أو ملخّصات تجارية."
+    ],
+    "after": "شراؤك للنسخة الأصلية يدعم المؤلفَين ويضمن استمرار السلسلة وتحديثها."
+   },
+   {
+    "t": "شكر وتقدير",
+    "p": [
+     "الحمد لله الذي بنعمته تتمّ الصالحات. نشكر والدينا على دعمهم الدائم، وأساتذتنا في كلية الطب بجامعة شندي الذين علّمونا طب الأطفال في العنابر وقاعات المحاضرات، والزملاء الذين أفادت ملخّصاتهم أجيالًا من الطلاب. وشكرًا لكل طالب يقرأ هذا الكتاب: ملاحظاتكم تجعل الطبعة القادمة أفضل — راسلونا على واتساب <b class=\"en\">0116984258</b>."
+    ]
+   }
+  ]
+ },
+ "refs": {
+  "intro": "The scientific references and teaching sources used to prepare this book.",
+  "groups": [
+   {
+    "t": "Textbooks",
+    "items": [
+     [
+      "Illustrated Baby Nelson",
+      "",
+      "Checking facts, classifications and doses in every topic."
+     ],
+     [
+      "Case Files: Pediatrics",
+      "5th edition",
+      "Clinical vignettes and decision points; the questions of this book are original."
+     ]
+    ]
+   },
+   {
+    "t": "Notes and local sources",
+    "items": [
+     [
+      "Pediatric Summaries (Dr. Asma Hadida)",
+      "",
+      "Comprehensive summaries of general paediatrics and the systems: the order and depth of most topics."
+     ],
+     [
+      "Kibreet Notes in Pediatrics (A and B)",
+      "",
+      "Short local notes for each system, with the treatment used in our hospitals."
+     ],
+     [
+      "Aljazeera Pediatrics",
+      "",
+      "Lectures from Sudanese teaching hospitals: local practice and common cases."
+     ],
+     [
+      "Neonatology notes (2024)",
+      "",
+      "Newborn resuscitation, jaundice, sepsis and newborn care."
+     ],
+     [
+      "Pediatrics MCQs (MED 06)",
+      "",
+      "Past examination questions guided the emphasis; the answers were checked and corrected."
+     ],
+     [
+      "Shendi cases (Izzat Qaderi, 2022) · Osman cases",
+      "",
+      "Clinical cases with their questions, for case reasoning and the next step."
+     ]
+    ]
+   },
+   {
+    "t": "Guidelines and programmes",
+    "items": [
+     [
+      "WHO",
+      "",
+      "Hospital care for children, IMCI, ETAT, severe acute malnutrition, growth standards, malaria, tuberculosis and pneumonia."
+     ],
+     [
+      "EPI · CMAM",
+      "",
+      "The Expanded Programme on Immunization and community management of acute malnutrition."
+     ],
+     [
+      "GINA · NICE · AHA",
+      "",
+      "Asthma, bronchiolitis and fever, rheumatic fever and endocarditis."
+     ],
+     [
+      "ASH · TIF · WFH · ESPGHAN",
+      "",
+      "Immune thrombocytopenia and sickle cell disease, thalassaemia, haemophilia and constipation."
+     ]
+    ]
+   }
+  ],
+  "foot": "The text of this book is original. Clinical pictures come from open sources and teaching collections, each beside its text; the drawings and charts were made for this book."
+ },
+ "reviewers": {
+  "intro": "بجهود مشتركة، راجع هؤلاء الزملاء هذه الطبعة قبل نشرها، وأسهموا بتصحيحاتهم وأسئلتهم ومقترحاتهم في تدقيق المحتوى وتطويره، فصار الكتاب أوضح وأدقّ.",
+  "list": [
+   [
+    "صالح ادم محمد",
+    "جامعة شندي",
+    "Shendi University",
+    "m"
+   ],
+   [
+    "رحمه حسن حامد",
+    "جامعة شندي",
+    "Shendi University",
+    "f"
+   ],
+   [
+    "سعاد عثمان",
+    "جامعة شندي",
+    "Shendi University",
+    "f"
+   ],
+   [
+    "محمد عوض احمد عمر",
+    "جامعة الإمام المهدي",
+    "Elimam Elmahdi University",
+    "m"
+   ],
+   [
+    "إيهاب خالد",
+    "جامعة شندي",
+    "Shendi University",
+    "m"
+   ],
+   [
+    "ملاك عبدالله",
+    "جامعة شندي",
+    "Shendi University",
+    "f"
+   ],
+   [
+    "أريج يوسف",
+    "جامعة أفريقيا العالمية",
+    "International University of Africa",
+    "f"
+   ],
+   [
+    "امنيه بكري علي",
+    "جامعة الأحفاد للبنات",
+    "Ahfad University for Women",
+    "f"
+   ]
+  ],
+  "thanks": "نثمّن وقت المراجعين وجهودهم وملاحظاتهم البنّاءة، وإسهامهم في تحسين هذا العمل وتطويره. وتبقى مسؤولية الصياغة النهائية للمحتوى على عاتق المؤلفَين. وإن وجدت خطأً أو كان لديك اقتراح فراسلنا: ملاحظتك تجعل الطبعة القادمة أفضل."
+ }
+}
