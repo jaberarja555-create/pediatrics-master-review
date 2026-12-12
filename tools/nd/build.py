@@ -30,6 +30,23 @@ PART = os.environ.get('PART', '')
 OSCE_CH = [15]
 OSCE_NO = int(os.environ.get('OSCE_NO', '0') or 0)
 SLIM_CSS = r"""
+.pg>h2{font-size:11.8pt!important;line-height:1.2!important}.pg>h2 .sn{padding:1mm 4.2mm 1mm 2.4mm!important}
+.pg>.box .bh{margin-bottom:1.2mm}
+.pg>h2{margin:4.6mm 0 1.8mm!important}
+.pg>table.t{margin:2mm 0 3.2mm!important}
+.pg>table.t td{padding:calc(1.25mm + .2mm*var(--lx,0) + .3mm*var(--px,0)) 2.4mm!important}
+.pg>table.t th{padding:calc(1.35mm + .15mm*var(--lx,0) + .2mm*var(--px,0)) 2.4mm!important}
+.pg>.box{margin:2.8mm 0 3.2mm!important}
+.pg>figure,.pg>.fig{margin:2.8mm 0 3.6mm!important}
+.pg>ul>li,.pg>ol>li{margin-bottom:calc(1.4pt + .4pt*var(--lx,0) + .6pt*var(--px,0))!important}
+td ul.b li{margin-bottom:.8pt}
+ul.b.c2{columns:2;column-gap:7mm}ul.b.c2>li{break-inside:avoid}
+
+body{font-size:10.4pt}  /* print text as in the Surgery and Medicine print books (owner, 12 Dec 2026: ≤ 250 pages) */
+.pg>p{font-size:calc(10.4pt*(1 + .022*var(--lx,0)))!important;line-height:calc(1.47 + .03*var(--lx,0) + .04*var(--px,0))!important}
+.pg>ul,.pg>ol{font-size:calc(10.4pt*(1 + .022*var(--lx,0)))!important;line-height:calc(1.47 + .03*var(--lx,0) + .04*var(--px,0))!important}
+.pg>table.t{font-size:calc(9.5pt*(1 + .022*var(--lx,0)))!important}
+.pg>.box{font-size:calc(10pt*(1 + .022*var(--lx,0)))!important;line-height:calc(1.45 + .03*var(--lx,0) + .04*var(--px,0))!important}
 .cov.slim{height:auto;display:block;margin:0 0 4.4mm}
 .cov.slim .chb{display:flex;align-items:center;gap:3.4mm;padding:0 0 2mm;border-bottom:1.6pt solid var(--tb)}
 .cov.slim .cno{flex:none;margin:0;padding:1.4mm 3mm;border-radius:1.4mm;background:var(--tb);color:#fff;font:800 8pt/1 Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase}
@@ -171,7 +188,8 @@ def flatten(el):
 
 def topic_blocks(tid):
     """the topic's sections, joined across the old pages: [(title or None, [elements])], and its Key numbers rows"""
-    src = open(os.path.join(CONTENT, 'topics', tid + '.html'), encoding='utf-8').read()
+    short = os.path.join(CONTENT, 'print', 'short', tid + '.html')     # print-only short text (owner, 12 Dec 2026: print ≤ 250 pages)
+    src = open(short if PRINT and os.path.exists(short) else os.path.join(CONTENT, 'topics', tid + '.html'), encoding='utf-8').read()
     pages = re.findall(r'<page sub="(.*?)"( layout="mosaic")?>(.*?)</page>', src, re.S)
     secs, numbers = [], []
     for sub, mosaic, body in pages:
@@ -191,6 +209,31 @@ def topic_blocks(tid):
     for sec in secs:
         sec[1] = pair_lone(sec[1])
     return secs, numbers
+
+
+def cols2(root):
+    """print: a list of 4 or more short items is set in two columns (owner, 12 Dec 2026: ≤ 250 pages; nothing is cut)"""
+    for ul in root.select('ul.b'):
+        lis = ul.find_all('li', recursive=False)
+        if len(lis) < 4 or any(li.find(['ul', 'ol', 'table', 'img']) for li in lis): continue
+        td = ul.find_parent('td')
+        if td is not None:
+            tr = td.find_parent('tr')
+            if tr is None: continue
+            if len(tr.find_all(['td', 'th'], recursive=False)) > 2:       # narrow cell: short items run on in one line, joined by ·
+                if all(len(li.get_text(' ', strip=True)) <= 32 for li in lis):
+                    span = root.new_tag('span', attrs={'class': 'run'})
+                    for k, li in enumerate(lis):
+                        if k: span.append(' · ')
+                        for c in list(li.contents): span.append(c)
+                    ul.replace_with(span)
+                continue
+            lim = 38
+        else:
+            if ul.find_parent(class_='two') is not None: lim = 0
+            else: lim = 54
+        if all(len(li.get_text(' ', strip=True)) <= lim for li in lis):
+            ul['class'] = ul.get('class', []) + ['c2']
 
 
 def pair_lone(els):
@@ -290,7 +333,7 @@ def build(chs):
         poster = ch.get('poster') and os.path.exists(os.path.join(CONTENT, 'img', ch['poster']))   # the owner's poster opens the chapter (build.py)
         cpic = ('<div class="cpic"><img src="%s%s" alt=""></div>' % (IMG, pic) if os.path.exists(os.path.join(CONTENT, 'img', pic))
                 else '<div class="cpic cnum"><b>%d</b></div>' % ch['no'])
-        if PRINT:
+        if PRINT and (PART == 'osce' or poster):     # owner, 12 Dec 2026: the main print book keeps the app's chapter covers
             h.append('<section class="cov slim"><div class="chb"><span class="cno">Chapter %d</span><h1>%s</h1><span class="cpt">%s</span></div></section>' % (
                 ch['no'], html.escape(name), html.escape('From Pediatric Master Review' if PART == 'osce' else (parts.get(ch['no']) or ''))))
         elif not poster:
@@ -304,6 +347,7 @@ def build(chs):
         for t in tps:
             root = topic_html(t, ch['no'])
             fl = mark_floats(root, fl)
+            if PRINT: cols2(root)
             title = re.sub(r'<[^>]+>', '', t['title'])
             h.append('<article class="topic" data-id="%s"><div class="tt"><span>%s</span><b>%s</b></div><div class="tsub">%s</div>%s</article>' % (
                 t['id'], t['no'], html.escape(title), html.escape(re.sub(r'<[^>]+>', '', t.get('sub', ''))), root.decode_contents()))

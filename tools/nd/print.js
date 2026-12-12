@@ -10,6 +10,7 @@ const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = path.join(ROOT, 'build/nd');
 const MM = 96 / 25.4, HMAX = Math.floor(262.6 * MM);
+const RUNON = !process.env.NORUNON, PW = +(process.env.PW || 2000);
 const PART = process.env.PART || '', START = +(process.env.START || 1);
 const SRC = PART === 'osce' ? 'pd_print_osce.html' : 'pd_print.html';
 const BOOK = 'Pediatric Master Review', ED = '1st edition', YEAR = '2026';
@@ -36,6 +37,7 @@ function fitSvgs() {          // drawings sized so their usual label reads at ab
     await p.reload({ waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200);
     await p.evaluate(([a, t, h, tl, cx, hm]) => { window.__hmax = hm; window.__hall = a; window.__hlim = h || {}; window.__tight = tl || []; window.__loose = {};
       window.__cutx = cx || {}; window.__tightAll = t; }, [hall, tightAll, hlim, tight, cutx, HMAX]);
+    await p.evaluate(r => { window.__runon = r; }, RUNON);
     if (tightAll) await p.evaluate(() => { window.__tight = [...document.querySelectorAll('article.topic .tt span')].map(s => s.textContent.trim()); });
     await p.evaluate(fitSvgs);
     await p.addScriptTag({ path: path.join(__dirname, 'paginate.js') });
@@ -43,7 +45,7 @@ function fitSvgs() {          // drawings sized so their usual label reads at ab
     return { n, ends: await p.evaluate(() => window.__topicEnds || []) };
   };
   const cost = e => {
-    let c = e.pages * 330 * 330;
+    let c = e.pages * PW * PW;      // PW (env): the weight of one page against gaps and short tails (owner, 12 Dec 2026: ≤ 250 pages)
     e.gaps.forEach(g => { if (g > 60) c += (g - 60) ** 2; });
     if (e.fill < 40) c += ((40 - e.fill) * 10) ** 2;
     e.tails.forEach(h => { c += ((200 - h) * 3) ** 2; });
@@ -54,8 +56,19 @@ function fitSvgs() {          // drawings sized so their usual label reads at ab
   const best = {};
   const take = (ends, f, tg) => ends.forEach(e => { const c = cost(e); if (!best[e.tp] || c < best[e.tp].c) best[e.tp] = { c, f, tg, e }; });
   const QUICK = !!process.env.QUICK;
-  for (const f of (QUICK ? [1] : CUTS)) { const r = await lay(f, false); take(r.ends, f, false); console.log('cut', f, 'pages', r.n); }
-  if (QUICK) { await b.close(); return; }
+  let n1 = 1e9;
+  for (const f of (QUICK ? [1] : CUTS)) { const r = await lay(f, false); take(r.ends, f, false); console.log('cut', f, 'pages', r.n); if (f === 1) n1 = r.n; }
+  if (QUICK) {
+    const fr = await p.evaluate(() => [...document.querySelectorAll('.pg')].map(pg => { const t = pg.getBoundingClientRect().top; let m = 0;
+      for (const c of pg.children) m = Math.max(m, c.getBoundingClientRect().bottom - t); const h = pg.getBoundingClientRect().height;
+      const tt = [...pg.querySelectorAll('.tt b')].map(x => x.textContent.slice(0, 18)).join('/');
+      return [Math.round(h - m), pg.querySelector('.cov') ? 'COVER' : tt]; }));
+    if (process.env.STATS) console.log(JSON.stringify(await p.evaluate(() => { const o = {};
+      document.querySelectorAll('.pg>*').forEach(e => { const k = e.tagName + '.' + (e.className || '').split(' ').filter(c => !/split/.test(c)).slice(0, 2).join('.');
+        const r = e.getBoundingClientRect(); o[k] = (o[k] || 0) + Math.round(r.height); }); return Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 25); })));
+    if (process.env.FREE) fr.forEach((x, i) => console.log(i + 1, x[0], x[1]));
+    console.log('free px total', fr.filter(x => x[1] !== 'COVER').reduce((a, x) => a + x[0], 0), '· pages over 150 px free', fr.filter(x => x[0] > 150 && x[1] !== 'COVER').length);
+    await b.close(); return; }
   { const r = await lay(1, true); take(r.ends, 1, true); console.log('tighter, pages', r.n); }
   const hlim = {}, tight = [];
   Object.values(best).forEach(x => { if (x.f !== 1) hlim[x.e.tp] = x.f; if (x.tg) tight.push(x.e.tp); });
@@ -74,6 +87,7 @@ function fitSvgs() {          // drawings sized so their usual label reads at ab
     r = await lay(1, false, hlim, tight, cutx);
     r.ends.forEach(e => { cur[e.tp] = e; });
   }
+  if (r.n > n1 && !process.env.EVENFIRST) { r = await lay(1, false); console.log('the plain layout is shorter: pages', r.n); }   // fewer pages first (≤ 250)
   console.log('chosen: pages', r.n);
   // sheets: running head (the book · the page's chapter) and the page number; the chapter's first page has no running head
   const toc = await p.evaluate(([BOOKHEAD, START]) => {
@@ -87,8 +101,10 @@ function fitSvgs() {          // drawings sized so their usual label reads at ab
       if (c) pg.querySelectorAll('.tt:not(.bm)').forEach(t => c.topics.push({ no: t.querySelector('span').textContent.trim(), title: t.querySelector('b').textContent.trim(), page: k + START - 1 }));
       if (c) c.last = k + START - 1;
       if (!cov) { sh.insertAdjacentHTML('afterbegin', '<div class="rh"><span>' + BOOKHEAD + '</span><span></span></div>'); sh.querySelector('.rh span:last-child').textContent = pg.dataset.head || ''; }
-      sh.insertAdjacentHTML('beforeend', '<div class="rf"><span>Student Master Note Series</span><b>' + (k + START - 1) + '</b></div>');
+      if (!cov || cov.matches('.slim')) sh.insertAdjacentHTML('beforeend', '<div class="rf"><span>Student Master Note Series</span><b>' + (k + START - 1) + '</b></div>');   // a chapter cover has no foot
     });
+    const tp = {}; out.forEach(c => c.topics.forEach(t => { tp[t.no] = t.page; }));
+    document.querySelectorAll('.cov li[data-t] em').forEach(em => { em.textContent = tp[em.closest('li').dataset.t] || ''; });   // the cover's topic pages
     return { chapters: out, pages: k };
   }, [BOOKHEAD, START]);
   const wide = await p.evaluate(() => { const W = document.querySelector('.sheet').getBoundingClientRect().width, out = [];
@@ -120,8 +136,10 @@ im = Image.open('${ROOT}/content/print/smra-mark.webp').convert('RGBA'); bg = Im
     c.topics.map(t => row(t.no, t.title, t.page)).join('') + '</div>';
   const lines = c => 2.2 + c.topics.length;
   const tot = chs.reduce((a, c) => a + lines(c), 0);
-  const L = [], R = []; let acc = 0;
-  chs.forEach(c => { if (!R.length && (acc + lines(c) / 2 <= tot / 2 || !L.length)) { L.push(c); acc += lines(c); } else R.push(c); });
+  // Contents on 2 pages (owner: readable text) unless CT1 is set: chapters shared by lines, each page in two columns
+  const groups = []; { const NP = process.env.CT1 ? 1 : 2; let acc = 0, g = []; chs.forEach(c => { if (g.length && acc + lines(c) / 2 > tot * (groups.length + 1) / NP && groups.length < NP - 1) { groups.push(g); g = []; } g.push(c); acc += lines(c); }); groups.push(g); }
+  const cols = cs => { const t = cs.reduce((a, c) => a + lines(c), 0), L = [], R = []; let acc = 0;
+    cs.forEach(c => { if (!R.length && (acc + lines(c) / 2 <= t / 2 || !L.length)) { L.push(c); acc += lines(c); } else R.push(c); }); return [L, R]; };
   const front = `<!doctype html><html><head><meta charset="utf-8"><style>${css}
     .fp{width:210mm;height:297mm;break-after:page;overflow:hidden}.fp img{width:100%;height:100%;object-fit:cover;display:block}
     .ctc{position:relative;width:210mm;height:297mm;padding:11mm 14mm 0;break-after:page;overflow:hidden;background:#fff}
@@ -148,19 +166,21 @@ im = Image.open('${ROOT}/content/print/smra-mark.webp').convert('RGBA'); bg = Im
     .cc .cl i{color:color-mix(in srgb,var(--tb) 72%,#000)}
     .ctc-f{position:absolute;left:14mm;right:14mm;bottom:8mm;display:flex;justify-content:space-between;border-top:.5pt solid #d6dce5;padding-top:2mm;font:700 6.8pt Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#6b7280}
     ${FM.css}</style></head><body><div class="fp"><img src="file://${ROOT}/content/img/cover5.jpg"></div>` + FM.html +
-    `<section class="ctc"><div class="ctc-h"><div><b>Contents</b><span>${BOOK} · ${chs.length} chapters · ${ntop} topics</span></div><img src="flat/smra-mark.png" alt=""></div>` +
+    groups.map((gc, gi) => { const [L, R] = cols(gc); return `<section class="ctc"><div class="ctc-h"><div><b>Contents</b><span>${BOOK} · ${chs.length} chapters · ${ntop} topics${gi ? ' · continued' : ''}</span></div><img src="flat/smra-mark.png" alt=""></div>` +
     `<div class="ctc-l"><div class="ctc-c"><div>${L.map(chapBlock).join('')}</div><div>${R.map(chapBlock).join('')}</div></div></div>` +
-    `<div class="ctc-f"><span>${BOOK} · ${ED} · ${YEAR}</span><span>Student Master Note Series</span></div></section></body></html>`;
+    `<div class="ctc-f"><span>${BOOK} · ${ED} · ${YEAR}</span><span>Student Master Note Series</span></div></section>`; }).join('') + `</body></html>`;
   fs.writeFileSync(path.join(OUT, 'front.html'), front);
   const g = await b.newPage();
   await g.goto('file://' + path.join(OUT, 'front.html'), { waitUntil: 'load' }); await g.evaluate(() => document.fonts.ready);
   console.log('front pages (scale, mm over the foot):', (await g.evaluate(fm.fit)).map(x => x.k + (x.over > 0 ? ' OVER ' + x.over : '')).join(' · '));
-  const z = await g.evaluate(() => { const l = document.querySelector('.ctc-l'), ft = document.querySelector('.ctc-f');
+  const z = await g.evaluate(() => [...document.querySelectorAll('.ctc')].map(sec => { const l = sec.querySelector('.ctc-l'), ft = sec.querySelector('.ctc-f');
     const W = l.getBoundingClientRect().width, lim = ft.getBoundingClientRect().top - 3 * 96 / 25.4;
     const set = k => { l.style.transform = 'scale(' + k + ')'; l.style.width = (W / k) + 'px'; };
-    let lo = 0.5, hi = 1.4; for (let n = 0; n < 14; n++) { const m = (lo + hi) / 2; set(m); if (l.getBoundingClientRect().bottom <= lim) lo = m; else hi = m; }
-    set(lo); return lo; });
-  console.log('contents scale', z.toFixed(3));
+    const bot = () => Math.max(...[...l.querySelectorAll('.cl,.ch')].map(e => e.getBoundingClientRect().bottom));
+    let lo = 0.5, hi = 1.1; for (let n = 0; n < 14; n++) { const m = (lo + hi) / 2; set(m); if (bot() <= lim) lo = m; else hi = m; }
+    set(lo); return lo; }));
+  { const m = Math.min(...z); await g.evaluate(m => document.querySelectorAll('.ctc-l').forEach(l => { const W = l.getBoundingClientRect().width / parseFloat((l.style.transform.match(/[\d.]+/) || [1])[0]); l.style.transform = 'scale(' + m + ')'; l.style.width = (W / m) + 'px'; }), m); }
+  console.log('contents scale', z.map(x => x.toFixed(3)).join(' · '));
   await g.pdf({ path: path.join(OUT, 'front.pdf'), format: 'A4', preferCSSPageSize: true, scale: 1, printBackground: true, margin: { top: 0, bottom: 0, left: 0, right: 0 } });
   require('child_process').execFileSync('python3', ['-c', `
 from pypdf import PdfWriter

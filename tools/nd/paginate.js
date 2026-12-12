@@ -396,7 +396,8 @@ window.paginate = function () {
       if (keepNext(b, bl[i + 1])) {
         let j = i; while (j < bl.length && keepNext(bl[j], bl[j + 1])) j++;
         if (b.matches('.tt')) H = HT = Math.round(HMAX * (HLIM[b.dataset.tp] || HALL));
-        if (b.matches('.tt') && pg.children.length && !(pg.children.length === 1 && pg.firstElementChild.matches('.cov.slim'))) pg = newPage(chap);     // every topic starts on a new page (owner, 29 Nov 2026)
+        if (b.matches('.tt') && !window.__runon && pg.children.length && !(pg.children.length === 1 && pg.firstElementChild.matches('.cov.slim'))) pg = newPage(chap);
+        // print book (owner, 12 Dec 2026: ≤ 250 pages): a topic follows on the same page when MINTOPIC is left under its title (window.__runon)     // every topic starts on a new page (owner, 29 Nov 2026)
         const chain = bl.slice(i, j), next = bl[j], before = pg.children.length;
         chain.forEach(c => pg.appendChild(c));
         let ok = fits(pg);

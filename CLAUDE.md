@@ -555,3 +555,8 @@ Obstetrics short text ≈ 348 words a page. Rule of thumb: ~300 words a page wit
 - Why Surgery and Pediatrics PDFs were not delivered yet: both are far above 250 pages (Surgery 359 body pages, Pediatrics about 288) and
   can only come down by rewriting each topic as a print-only short text (Surgery about −35 % words in chapters 2–17, Pediatrics about −20 %);
   that is many hours of topic-by-topic work and the previous account's limit ran out first. Medicine: acs and malaria short texts done.
+
+## HANDOVER 2 (12 Dec 2026, evening): print books
+Read the section «HANDOVER 2» at the end of medicine-master-review/CLAUDE.md (branch ccr-6365750d-48evi6): the owner's latest instructions
+(Medicine: emergency chapter removed, shock / sepsis and septic shock / anaphylaxis move to Cardiology, poisoning and bites dropped;
+≤ 250 pages is a target, not a reason to cut content), the state of each print book and the commands.
