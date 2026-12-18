@@ -14,12 +14,15 @@ Usage: python3 tools/nd/build.py [chapter numbers]   →  build/nd/pd.html   (no
 import json, os, re, sys, html
 from bs4 import BeautifulSoup, Tag
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import abbr
+ABTEXT = []
 from _obs_helpers import (ROOT, IMG, tidy, join_tables, tidy_labels, tidy_boxes, size_pictures, mark_floats, img_ratio)  # noqa: E402
 
 CONTENT = os.path.join(ROOT, 'content')
 OUT = os.path.join(ROOT, 'build', 'nd')
 CSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'print.css'), encoding='utf-8').read()
 # the Medicine book's page (owner, 10 Dec 2026), loaded last so it wins over print.css and EXTRA_CSS
+LOOK_CSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'print_look.css'), encoding='utf-8').read()
 MED_CSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'med.css'), encoding='utf-8').read()
 # PRINT=1: the A4 print book (owner, 12 Dec 2026: «pdf print for obstetric, surgery, pediatric and medicine without OSCE, about 200 pages,
 # and a small OSCE book»): the Obstetrics print design as it is (no med.css), each chapter opened by a slim band instead of a cover page,
@@ -77,7 +80,26 @@ def palette(c):
     v = {'--ch': c, '--ch-dark': mix(c, k, .45), '--ch-mid': mix(c, w, .35), '--ch-tint': mix(c, w, .88), '--ch-tint-2': mix(c, w, .95),
          '--ch-line': mix(c, w, .78), '--ch-line2': mix(c, w, .89), '--ch-wash': mix(c, w, .975)}
     v['--tb'], v['--tbl'] = c, v['--ch-tint']
+    if PRINT:   # the Surgery print look (owner, 18 Dec 2026: «make the Pediatrics print book the same way»): one navy scheme, each
+        v.update(PRINT_PAL)   # chapter its own LIGHT colour on the title tabs, bars and table grid (tools/print/build.py light())
+        v['--tb'], v['--tbl'], v['--tbline'] = light(c)
     return ';'.join('%s:%s' % kv for kv in v.items())
+
+
+PRINT_PAL = {'--ch': '#1f3a5f', '--ch-dark': '#14263f', '--ch-mid': '#4a6a92', '--ch-tint': '#e6ecf4', '--ch-tint-2': '#f3f6fa',
+             '--ch-line': '#c9d5e4', '--ch-line2': '#dfe6ef'}
+
+
+def light(col):
+    import colorsys
+    r, g, b = [int(col[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    h, l, s = colorsys.rgb_to_hls(r, g, b)
+    if 0.78 < h < 0.97:            # purple running into pink: kept on the blue side of purple
+        h = 0.74
+
+    def mk(L, S):
+        return '#' + ''.join('%02x' % round(x * 255) for x in colorsys.hls_to_rgb(h, L, S))
+    return mk(0.56, min(0.6, max(0.42, s))), mk(0.935, 0.55), mk(0.76, 0.3)
 
 
 # ---------------------------------------------------------------- Pediatrics blocks → the design's markup
@@ -433,7 +455,7 @@ def build(chs):
           h.append('<section class="cov"%s><div class="ctop"><img src="%s" alt=""><div><b>%s Master Review</b><span>%s · %s</span></div></div>'
                  '<div class="cno">Chapter %d</div><h1>%s</h1>%s<div class="cin"><h3>In this chapter</h3><ol>%s</ol></div>'
                  '<div class="cbot"><span>%s Master Review</span><span>Chapter %d</span></div></section>' % (
-                     ' style="--cc:2"' if many else '', logo, book['subject'], book['series'], book['edition'], ch['no'], html.escape(name), cpic,
+                     ' style="--cc:2"' if many else '', logo, book['subject'], ('Student Master Review Series' if PRINT else book['series']), book['edition'], ch['no'], html.escape(name), cpic,
                      ''.join('<li data-t="%s"><i>%s</i><span>%s<small>%s</small></span><em data-pg="%s"></em></li>' % (
                          t['no'], t['no'], re.sub(r'<[^>]+>', '', t['title']), '' if many else html.escape(re.sub(r'<[^>]+>', '', t.get('sub', ''))), t['no'])
                          for t in tps), book['subject'], ch['no']))
@@ -445,12 +467,20 @@ def build(chs):
             h.append('<article class="topic" data-id="%s"><div class="tt"><span>%s</span><b>%s</b></div><div class="tsub">%s</div>%s</article>' % (
                 t['id'], t['no'], html.escape(title), html.escape(re.sub(r'<[^>]+>', '', t.get('sub', ''))), root.decode_contents()))
         h.append('</section>')
-        out.append(''.join(h))
+        if PRINT and PART != 'osce':   # abbreviations written in full at their first use in each chapter (tools/nd/abbr.py)
+            sp = BeautifulSoup(''.join(h), 'html.parser')
+            abbr.expand_first(sp)
+            ABTEXT.append(' '.join(a.get_text(' ') for a in sp.select('article.topic')))
+            out.append(str(sp))
+        else:
+            out.append(''.join(h))
     doc = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Pediatric Master Review · pages</title><style>%s\n%s</style></head>'
-           '<body>%s</body></html>' % (CSS, EXTRA_CSS + '\n' + (SLIM_CSS if PRINT else MED_CSS), ''.join(out)))
+           '<body>%s</body></html>' % (CSS, EXTRA_CSS + '\n' + (SLIM_CSS + '\n' + LOOK_CSS if PRINT else MED_CSS), ''.join(out)))
     os.makedirs(OUT, exist_ok=True)
     p = os.path.join(OUT, ('pd_print%s.html' % ('_osce' if PART == 'osce' else '')) if PRINT else 'pd.html')
     open(p, 'w', encoding='utf-8').write(doc)
+    if ABTEXT:
+        json.dump(abbr.used('\n'.join(ABTEXT)), open(os.path.join(OUT, 'abbr.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     if XLOG:
         json.dump(XLOG, open(os.path.join(OUT, 'xref.json'), 'w'), indent=0, ensure_ascii=False)
     print(p)

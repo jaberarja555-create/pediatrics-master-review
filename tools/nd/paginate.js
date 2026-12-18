@@ -19,7 +19,7 @@ window.paginate = function () {
   // below HEADMAX unless its whole section fits under it on the same page, and below HEADSOFT only when its section fills the page to
   // within SECGAP of the foot (at least three lines, items or rows after it). A paragraph, list or table cut by the page foot keeps at least
   // three lines, items or rows on each side (two for a table of tall rows), so no section ends with a stub at the top of a page.
-  const HEADSOFT = 0.45 * HMAX, HEADMAX = 0.68 * HMAX, SECGAP = 150;
+  const HEADSOFT = 0.45 * HMAX, HEADMAX = 0.68 * HMAX, SECGAP = +(window.__secgap || 190);
   // a picture and the text that explains it (the paragraphs and lists after it in its section, up to EXPLMAX px) stay on one page
   const EXPLMAX = 420;
   const sheets = [];

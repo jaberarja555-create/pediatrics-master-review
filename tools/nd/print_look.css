@@ -1,0 +1,53 @@
+/* The Surgery print look (owner, 18 Dec 2026: «now make the Pediatrics print book the same way»), loaded last in PRINT mode only
+   (tools/nd/build.py LOOK_CSS). Same shapes as surgery-rapid-review tools/print/print.css: the topic title = a tab with its number (arrow
+   point) running into a light bar; numbered section titles = a small tab with the number on a light bar fading to the right; tables with a
+   light header row and a visible grid; boxes white with a light title bar and a small solid arrow of the box colour. Each chapter keeps its
+   own LIGHT colour (--tb tab, --tbl light bar, --tbline grid; build.py light()); every text is black. */
+:root{--tbline:#a9bccf}
+b,strong{color:var(--ink)}
+/* topic title */
+.tt{position:relative;display:flex;align-items:stretch;margin:0 0 2.6mm;break-after:avoid}
+.tt span{position:relative;z-index:1;display:flex;align-items:center;background:var(--tb);color:#fff;border:0;border-radius:1.6mm 0 0 1.6mm;
+  padding:2.2mm 6mm 2.2mm 3.4mm;font:800 14pt/1 Inter,'Cairo',sans-serif;clip-path:polygon(0 0,calc(100% - 3.4mm) 0,100% 50%,calc(100% - 3.4mm) 100%,0 100%)}
+.tt b{flex:1;display:flex;align-items:center;margin-left:-3.4mm;padding:2.2mm 5mm 2.2mm 6.4mm;background:var(--tbl);color:var(--ink);border:0;
+  border-radius:0 6mm 6mm 0;font:800 15pt/1.15 Inter,'Cairo',sans-serif}
+.tt.bm b,.tt.glo b{margin-left:0;border-radius:0 6mm 6mm 0;border-left:1.6mm solid var(--tb);padding-left:4.4mm}
+.tsub{font:500 9pt/1.4 Inter,'Cairo',sans-serif;color:var(--muted);margin:-1.4mm 0 3mm 1mm}
+/* numbered section title */
+h2{display:flex;align-items:stretch;margin:4.6mm 0 2mm;padding:0;border:0;border-radius:1.2mm 0 0 1.2mm;
+  background:linear-gradient(90deg,var(--tbl) 0,var(--tbl) 40%,#fff 100%);color:var(--ink);font:700 12.4pt/1.25 Inter,'Cairo',sans-serif}
+h2 .sn{flex:none;display:flex;align-items:center;margin:0 3mm 0 0;padding:1.3mm 4.6mm 1.3mm 2.6mm;background:var(--tb);color:#fff;
+  font:800 11pt/1 Inter,'Cairo',sans-serif;border-radius:1.2mm 0 0 1.2mm;clip-path:polygon(0 0,calc(100% - 2.6mm) 0,100% 50%,calc(100% - 2.6mm) 100%,0 100%)}
+h2 .ht{flex:1;display:flex;align-items:center;padding:1.3mm 2mm 1.3mm 0}
+.sec:first-child h2{margin-top:2.4mm}
+h3,h4{color:var(--ink)}
+h4{padding-bottom:.8mm;border-bottom:.6pt solid var(--tbline)}
+/* lists: grey dots, numbers in light circles */
+ul.b>li::before,ul>li::before{background:#57534e}
+ol.steps{list-style:none;counter-reset:o;padding-left:0}
+ol.steps>li{position:relative;padding-left:6.4mm;counter-increment:o}
+ol.steps>li::before{content:counter(o);position:absolute;left:0;top:.22em;width:4.4mm;height:4.4mm;border-radius:50%;background:var(--tbl);border:.6pt solid var(--tb);
+  color:var(--ink);font:800 7.2pt/4.2mm Inter,sans-serif;text-align:center}
+/* tables: light header row, visible grid */
+table.t{border-top:0;border-bottom:0;color:var(--ink)}
+table.t th{background:var(--tbl);color:var(--ink);border:.55pt solid var(--tbline);border-top:1.4pt solid var(--tb);border-bottom:.8pt solid var(--tb)}
+table.t td{border:.55pt solid var(--tbline)}
+table.t tr:last-child td{border-bottom:.9pt solid var(--tb)}
+table.t:not(:has(thead)) tbody tr:first-child td{border-top:1.4pt solid var(--tb)}
+table.t td.hl{color:var(--ink)}
+table.t td[rowspan]{border-left:.55pt solid var(--tbline)}
+/* boxes: white, a fine border, a light title bar in the box colour with a small solid arrow, the title in black capitals */
+.box{--bc:#5a6fd6;background:#fff!important;border:.6pt solid color-mix(in srgb,var(--bc) 26%,#fff)!important;border-radius:2mm}
+.box .bh{position:relative;background:color-mix(in srgb,var(--bc) 13%,#fff)!important;color:var(--ink)!important;
+  padding:1.2mm 3.2mm 1.2mm 7.4mm!important;font:800 7.7pt/1.2 Inter,'Cairo',sans-serif!important;letter-spacing:.1em;text-transform:uppercase}
+.box .bh::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5mm;background:var(--bc);clip-path:polygon(0 0,55% 0,100% 50%,55% 100%,0 100%)}
+.box.core{--bc:#5a6fd6}.box.trap{--bc:#d64545}.box.next{--bc:#2b8fd6}.box.guide{--bc:#1a9a9a}.box.mnem{--bc:#e8892b}
+.box.case{--bc:#4caf6e}.box.pic{--bc:#8c2f39}.box.dif{--bc:#e8892b}.box.loc{--bc:#2f9e6b}
+.box table.t{width:calc(100% - 6.4mm)}
+/* ladders and captions without the chapter's dark colour */
+.ladder .st{background:#fff;border:.55pt solid var(--tbline);border-left:1.2mm solid var(--tb)}
+.cap b,figcaption b{color:var(--ink)}
+/* the chapter cover: Surgery's colours */
+.cov .cno::after,.cov .cbot{border-color:var(--tb)}
+.cov .cno::after{background:var(--tb)}
+.cov li{border-top-color:var(--tbline)}

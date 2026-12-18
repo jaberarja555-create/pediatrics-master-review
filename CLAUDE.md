@@ -561,3 +561,27 @@ Read the section «HANDOVER 2» at the end of medicine-master-review/CLAUDE.md (
 Owner (latest): remove unpopular, non-examined topics (poisoning, snake/scorpion bites, also in Pediatrics) instead of shortening important topics. Owner confirmed: app AND pdf; ETAT and status epilepticus move to related chapters (details in medicine CLAUDE.md).
 (Medicine: emergency chapter removed, shock / sepsis and septic shock / anaphylaxis move to Cardiology, poisoning and bites dropped;
 ≤ 250 pages is a target, not a reason to cut content), the state of each print book and the commands.
+
+## Print book in the Surgery style (18 Dec 2026, owner: «Now make the Pediatrics print book the same way»)
+- Command: `PRINT=1 PART=main python3 tools/nd/build.py && node tools/nd/print.js` → build/nd/Pediatric_Master_Review.pdf
+  (253 pages = 12 front + 241 body). The 12 front pages are: cover, authors, this edition with the series shelf and QR, reviewers,
+  references, 2 Contents pages and 5 Abbreviations pages. build/nd/free.json holds the free px per page.
+- Look: tools/nd/print_look.css (loaded only with PRINT=1) gives the same look as the Surgery print book. It has light chapter-colour
+  title tabs and bars, gridded tables and box title bars with an arrow. Box colours as in Surgery. The palette is PRINT_PAL navy
+  (build.py `palette()`). The series name is «Student Master Review Series» everywhere, including the cover5.jpg series line,
+  which was redrawn with tools/print/cover_text.py; the app uses the same picture.
+- Abbreviations: tools/nd/abbr.py spells out each abbreviation at its first use in a chapter, as Surgery does. It skips headings,
+  boxes' title bars, figures and wide table cells, and skips an abbreviation inside brackets or one whose meaning is already in the
+  block. The FIX dict gives one clear meaning each and NO_EXPAND lists what is never spelled out. The list goes to
+  build/nd/abbr.json, which print.js lays out in two columns after the Contents. A short last page is set tighter so the list
+  never ends with a few rows.
+- Front pages: content/print/front.json (Surgery's format). tools/print/frontmatter.js is the same file as in Surgery and uses
+  the absolute path for the shelf picture.
+- paginate.js SECGAP 190: a section title may sit lower on a page only when its section fills that page to the foot.
+- Page-by-page fixes in the print-only texts content/print/short/:
+  - cardio-basics: Classification moved before Key points.
+  - upper-airway: the quinsy picture sits by its text.
+  - solid-tumours (new): the leukocoria picture now comes before the retinoblastoma table.
+  - sam: the two oedema pictures are one row inside 10.6.3, and «marasmic kwashiorkor» is a row of its table.
+  - ftt: the Turner picture follows the causes table.
+- Gaps left: topic ends and the ends of chapters 3 and 9 only (none over 200 px in the middle of a topic).

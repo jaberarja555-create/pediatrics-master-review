@@ -41,7 +41,7 @@ const css = `
 .fm .fm-fi::before{content:'';position:absolute;inset-inline-start:.6mm;top:.78em;width:2mm;height:2mm;background:var(--tb);transform:rotate(45deg)}
 /* the authors */
 .fm .fm-fh{display:flex;gap:7mm;align-items:stretch;padding:4mm;background:linear-gradient(270deg,var(--tbl),#f7fafd);border-radius:2.4mm;border-inline-start:1.6mm solid var(--tb)}
-.fm .fm-fh img{flex:none;width:52mm;height:60mm;object-fit:cover;object-position:50% 18%;border-radius:2mm;border:.6pt solid #c9d5e4}
+.fm .fm-fh img{flex:none;width:46mm;height:52mm;object-fit:cover;object-position:50% 18%;border-radius:2mm;border:.6pt solid #c9d5e4}
 .fm .fm-fh .fm-nm{flex:1;display:flex;flex-direction:column;justify-content:center;gap:4mm}
 .fm .fm-fh .fm-n b{display:block;font:700 17pt/1.35 'Cairo',sans-serif;color:#1c2b4a}
 .fm .fm-fh .fm-n i{display:block;font:600 9.6pt/1.3 Inter,sans-serif;font-style:normal;color:#4b5563;direction:ltr;text-align:right}
@@ -56,7 +56,46 @@ const css = `
 .fm .fm-fw .fm-ft{justify-content:center;background:none;padding:0;margin-bottom:1.4mm;font-size:12pt}
 .fm .fm-fw .fm-ft::before{display:none}
 .fm .fm-fw .fm-fp{text-align:justify;text-align-last:center}
+/* the other books of the series on a shelf (owner, 12 Dec 2026) */
+.fm .fm-sh{padding:3.6mm 5mm 4mm;border:1pt solid var(--tb);border-radius:2.4mm;background:#f7fafd}
+.fm .fm-sh .fm-sw{width:fit-content;margin:2.4mm auto 0}
+.fm .fm-sh .fm-sb{display:flex;align-items:flex-end;gap:8mm;padding:0 7mm}
+.fm .fm-sh figure{margin:0;width:28mm}
+.fm .fm-sh figure img{display:block;width:28mm;height:39.5mm;object-fit:cover;object-position:50% 0;border:.6pt solid #9aa9bd;border-radius:.8mm .8mm 0 0}
+.fm .fm-sh .fm-sl{height:2.8mm;background:#1c2b4a;border-top:1.2pt solid #c9a227;border-radius:0 0 1mm 1mm}
+.fm .fm-sh .fm-sn{display:flex;gap:8mm;padding:0 7mm;margin-top:1.4mm}
+.fm .fm-sh .fm-sn span{width:28mm;text-align:center;font:700 8pt/1.25 Inter,sans-serif;color:#1c2b4a;direction:ltr}
+.fm .fm-sh .fm-fp{margin-top:3mm}
+/* the book as an app and the other books of the series in one panel (owner, 13 Dec 2026: «merge the app box and the other books in one
+   area in About this edition; the books, the QR code and the app link together in line; the words about the apps and how to get the
+   other books together»): the shelf picture (tools/print/shelf.py), then the QR code and link, then the text */
+.fm .fm-se{padding:3.4mm 5mm 4mm;border:1pt solid var(--tb);border-radius:3mm;background:#eaf2fb}
+.fm .fm-se .fm-sr{display:flex;align-items:stretch;height:53mm;justify-content:center;gap:5mm;margin:1.4mm 0 2.4mm;direction:ltr}
+.fm .fm-se .fm-sr>.fm-qr{justify-content:center}
+.fm .fm-se .fm-sr>img{flex:none;box-sizing:border-box;height:100%;width:auto;aspect-ratio:129/60.7;max-height:none;display:block;object-fit:contain;padding:1.6mm 3mm 0;background:#fff;border:.8pt solid #c9d5e4;border-top:2pt solid #c9a227;border-radius:2.4mm}
+.fm .fm-se .fm-fl{display:grid;grid-template-columns:1fr 1fr;gap:.6mm 6mm}
+/* the QR card (owner, 13 Dec 2026: «this barcode and app link look disorganised»): title, code, the link in a navy band, a short hint;
+   every line centred and kept inside the card */
+.fm .fm-se .fm-qr{flex:none;width:46mm;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;padding:2.6mm 2.4mm 2.4mm;
+  background:#fff;border:.8pt solid #c9d5e4;border-top:2pt solid #c9a227;border-radius:2.4mm;text-align:center}
+.fm .fm-se .fm-qr b{display:block;font:700 10pt/1.3 'Cairo',sans-serif;color:#1c2b4a;direction:rtl;margin-bottom:1.6mm}
+.fm .fm-se .fm-qr svg{display:block;width:28mm;height:28mm;margin:0 0 2mm}
+.fm .fm-se .fm-qr a{display:block;width:100%;box-sizing:border-box;padding:1.3mm 0;background:#1c2b4a;color:#fff;border-radius:1.2mm;
+  font:700 7.6pt/1.2 Inter,sans-serif;letter-spacing:0;white-space:nowrap;text-decoration:none;direction:ltr}
+.fm .fm-se .fm-qr small{display:block;margin-top:1.2mm;font:400 8pt/1.4 'Cairo',sans-serif;color:#4b5563;direction:rtl}
+.fm .fm-se .fm-ord{margin-top:2mm;padding:2mm 3mm;background:#fff;border-inline-start:1.2mm solid #c9a227;border-radius:1.4mm}
+/* the ban list inside the copyright box (owner, 13 Dec 2026: the page had grown with the series panel) */
+.fm .fm-f2 .fm-bn{margin-top:2.4mm;padding:2.4mm 3mm;background:#f3f6fa;border-radius:1.4mm}
+.fm .fm-f2 .fm-bn>b{display:block;margin-bottom:1mm;font:700 10.4pt/1.5 'Cairo',sans-serif;color:#1c2b4a}
+.fm .fm-f2 .fm-bn .fm-af{margin-top:1.4mm;font-weight:700;color:#1c2b4a}
 /* about this edition */
+.fm .fm-chl{display:grid;grid-template-columns:1fr 1fr;gap:1.2mm 8mm;margin:2mm 0 1mm;padding:2.4mm 4mm;background:#f7fafd;border-radius:1.6mm;direction:ltr}
+.fm .fm-chl span{font:600 9.8pt/1.45 Inter,sans-serif;color:#1c1917;text-align:left}
+.fm .fm-chl span b{display:inline-block;min-width:5.5mm;color:var(--tb);font-weight:800}
+/* a long chapter list (Surgery, 18 chapters) in three columns so the page keeps a readable size */
+.fm .fm-chl.c3{grid-template-columns:1fr 1fr 1fr;gap:.8mm 5mm;padding:2mm 3mm}
+.fm .fm-chl.c3 span{font-size:8.8pt}
+.fm .fm-chl.c3 span b{min-width:5mm}
 .fm .fm-fa{display:flex;gap:6mm;align-items:center;padding:4mm 5mm;border:1pt solid var(--tb);border-radius:2.4mm;background:#f7fafd}
 .fm .fm-fa .fm-tx{flex:1;min-width:0}
 .fm .fm-fa .fm-qr{flex:none;width:34mm;text-align:center}
@@ -108,22 +147,33 @@ function build(D, o) {
   const qr = fs.readFileSync(path.join(root, 'content/print/app-qr.svg'), 'utf8').replace(/<svg /, '<svg aria-hidden="true" ');
   const photo = 'file://' + path.join(root, D.photo);
   const head = (en, ar) => `<div class="fm-h"><div><b>${en}</b><span>${esc(line)}</span></div><div class="fm-hr"><em>${ar}</em><img src="flat/smra-mark.png" alt=""></div></div>`;
-  const foot = `<div class="fm-f"><span>${esc(line)}</span><span>Student Master Note Series</span></div>`;
+  const foot = `<div class="fm-f"><span>${esc(line)}</span><span>Student Master Review Series</span></div>`;
   const page = (cls, en, ar, dir, body) => `<section class="fm ${cls}">${head(en, ar)}<div class="fm-l" dir="${dir}"${dir === 'rtl' ? ' lang="ar"' : ' lang="en"'}>${body}</div>${foot}</section>`;
   const ps = a => (a || []).map(x => `<p class="fm-fp">${x}</p>`).join('');
   const ul = a => a ? `<div class="fm-fl">${a.map(x => `<div class="fm-fi">${x}</div>`).join('')}</div>` : '';
   const T = t => t ? `<div class="fm-ft">${t}</div>` : '';
   const app = () => `<div class="fm-fs fm-fa"><div class="fm-tx">${T('الكتاب تطبيقًا على كل أجهزتك')}` +
     ps(['هذا الكتاب متوفّر أيضًا تطبيقًا يعمل على الهاتف والجهاز اللوحي والحاسوب. يضمّ التطبيق نصّ الكتاب كاملًا بصوره وجداوله، ويضيف إليه:']) +
-    ul(['بنك أسئلة مع شرح لكل إجابة، واختبارات تختارها حسب الفصل والمستوى.', 'بطاقات مراجعة لكل موضوع.',
-        'مراجعة سريعة تلخّص كل موضوع استعدادًا للامتحان.', 'تظليل النص وكتابة الملاحظات والرسم على الصفحات، وتُحفظ وتتزامن بين أجهزتك.']) +
+    ul(['<span class="en">Question bank</span>: أسئلة مع شرح لكل إجابة، واختبارات تختارها حسب الفصل والمستوى.', '<span class="en">Flashcards</span>: بطاقات مراجعة لكل موضوع.',
+        '<span class="en">Rapid Review</span>: ملخّص لكل موضوع استعدادًا للامتحان.', 'تظليل النص وكتابة الملاحظات والرسم على الصفحات، وتُحفظ وتتزامن بين أجهزتك.']) +
     `</div><div class="fm-qr">${qr}<a href="https://studentmasterreview.com">studentmasterreview.com</a><small>امسح الرمز أو افتح الرابط</small></div></div>`;
   const sec = s => {
     if (s.app) return app();
+    if (s.series) {
+      const out = path.join(root, 'build/print/flat/shelf.png');
+      fs.mkdirSync(path.dirname(out), { recursive: true });
+      require('child_process').execFileSync('python3', [path.join(root, 'tools/print/shelf.py'), out, '#ffffff', ...s.shelf.map(([f]) => path.join(root, f))]);
+      return `<div class="fm-fs fm-se">${T(s.t)}<div class="fm-sr"><img src="file://${out}" alt="">` +
+        `<div class="fm-qr"><b>حمّل التطبيق</b>${qr}<a href="https://studentmasterreview.com">studentmasterreview.com</a><small>امسح الرمز بكاميرا الهاتف</small></div></div>` +
+        `${ps(s.p)}${ul(s.ul)}<div class="fm-ord">${ps(s.p2)}</div></div>`;
+    }
+    if (s.shelf) return `<div class="fm-fs fm-sh">${T(s.t)}<div class="fm-sw"><div class="fm-sb">${s.shelf.map(([f]) => `<figure><img src="file://${path.join(root, f)}" alt=""></figure>`).join('')}</div>` +
+      `<div class="fm-sl"></div><div class="fm-sn">${s.shelf.map(([, n]) => `<span>${n}</span>`).join('')}</div></div>${ps(s.p)}</div>`;
     if (s.cards) return `<div class="fm-fs fm-fc">${s.cards.map(([t, p]) => `<div><b>${t}</b>${p}</div>`).join('')}</div>`;
-    if (s.two) return `<div class="fm-fs fm-f2">${s.two.map(x => `<div>${T(x.t)}${x.cr ? `<div class="fm-cr">© ${D.year} Dr. Abdaljalil Abdalkareem Arja &amp; Dr. Alabass Abdulrahman · Student Master Note Series</div>` : ''}${ps(x.p)}</div>`).join('')}</div>`;
+    if (s.two) return `<div class="fm-fs fm-f2">${s.two.map(x => `<div>${T(x.t)}${x.cr ? `<div class="fm-cr">© ${D.year} Dr. Abdaljalil Abdalkareem Arja &amp; Dr. Alabass Abdulrahman · Student Master Review Series</div>` : ''}${ps(x.p)}${x.ban ? `<div class="fm-bn"><b>${x.ban.t}</b>${ul(x.ban.ul)}<p class="fm-fp fm-af">${x.ban.after}</p></div>` : ''}</div>`).join('')}</div>`;
     const cls = s.quote ? ' fm-fq' : s.tribute ? ' fm-fw' : s.ban ? ' fm-ban' : '';
-    return `<div class="fm-fs${cls}">${T(s.t)}${ps(s.p)}${ul(s.ul)}${s.after ? `<p class="fm-fp fm-af">${s.after}</p>` : ''}</div>`;
+    const chl = s.chapters ? `<div class="fm-chl${s.chapters.length > 9 ? ' c3' : ''}">${s.chapters.map((c, k) => `<span><b>${k + 1}</b>${c}</span>`).join('')}</div>` : '';
+    return `<div class="fm-fs${cls}">${T(s.t)}${ps(s.p)}${chl}${ps(s.p2)}${ul(s.ul)}${s.after ? `<p class="fm-fp fm-af">${s.after}</p>` : ''}</div>`;
   };
   const A = D.authors;
   const hero = `<div class="fm-fs fm-fh"><img src="${photo}" alt=""><div class="fm-nm">${A.names.map(([ar, en]) => `<div class="fm-n"><b>${ar}</b><i>${en}</i></div>`).join('')}<div class="fm-ln">${A.line}</div></div></div>`;
