@@ -452,3 +452,9 @@ https://srg.studentmasterreview.com and https://ped.studentmasterreview.com (Wor
   when a book comes forward and `{smr:'hide'}` when it leaves the screen; the end script of each book's src/shell.html calls
   `window.__smrSync()` (= syncNow: fetch the other devices' changes, upload what is not online) on both. Opening or closing the app itself
   already synced (start, visibilitychange, pagehide).
+
+## Renewed pictures (19 Dec 2026)
+- The service worker copies every saved picture from the older copy, so a picture changed under the SAME file name never reached a phone.
+  Now list such a picture in `content/img/renewed.json` ({"<file>": "<date>"}): build.py puts the list in sw.js (`RENEW`, those are downloaded
+  again, not copied) and makes a new version even when index.html is unchanged. First use: chcover_8.jpg, the owner's Cardiology cover with
+  Sudanese children (owner, 19 Dec 2026: «it is better to be Sudanese»). Tested in Chromium: old copy → new version → the new picture is saved.
