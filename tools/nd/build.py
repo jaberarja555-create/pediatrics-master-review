@@ -47,9 +47,12 @@ PRINT_DROP = {'cyanotic_central_cyanosis.jpg', 'cyanotic_squatting.jpg', 'cyanot
 # caption says are left out (ASD drawing with no atrial defect, Janeway lesions that look like hand-foot-mouth disease, fingers that are
 # not clubbed, "no tears" child crying with tears, a normal limbal ring as Kayser–Fleischer, a mass as primary TB, hands that are not
 # swollen as dactylitis, a drawn Auer rod line, a cartoon Reed–Sternberg cell, straight legs as rickets bow legs). Correct AI pictures stay.
-PRINT_DROP |= {'acyanotic_asd_heart.jpg', 'endocarditis_janeway.jpg', 'bronchiolitis_clubbing.jpg', 'gastroenteritis_sunken_eyes.jpg',
-               'liver_kf_ring.jpg', 'inf_tb_primary.jpg', 'sickle_dactylitis.jpg', 'leukaemia_auer_rod.jpg',
-               'solid-tumours_reed_sternberg.jpg', 'rickets_legs.jpg'}
+PRINT_DROP |= {'bronchiolitis_clubbing.jpg', 'gastroenteritis_sunken_eyes.jpg', 'inf_tb_primary.jpg', 'leukaemia_auer_rod.jpg',
+               'rickets_legs.jpg'}
+# real pictures sent by the owner (19 Dec 2026) in place of five of them: content/img/<name>_real.jpg (the ASD drawing without its
+# printed title). His clubbing and bow-leg pictures carry the Science Photo Library mark (stock, all rights reserved): not used.
+PRINT_REAL = {'acyanotic_asd_heart.jpg', 'endocarditis_janeway.jpg', 'liver_kf_ring.jpg', 'sickle_dactylitis.jpg',
+              'solid-tumours_reed_sternberg.jpg'}
 # the same X-rays with the cartoon overlay (boot, egg, snowman, church) cut off: content/img/<name>_print.jpg
 PRINT_CROP = {'cyanotic_boot_xray.jpg', 'cyanotic_egg_xray.jpg', 'cyanotic_snowman_xray.jpg', 'upper-airway_steeple.jpg'}
 # topics left out of the print book only (the app keeps them); owner, 19 Dec 2026: «296 is big for Pediatric», chose to drop
@@ -130,6 +133,8 @@ def figure_of(photos, many):
         src = img.get('src', '')
         if PRINT and os.path.basename(src) in PRINT_CROP:          # the real X-ray without its cartoon overlay
             src = src[:-4] + '_print.jpg'
+        if PRINT and os.path.basename(src) in PRINT_REAL:          # the owner's real picture
+            src = src[:-4] + '_real.jpg'
         letter = 'abcdefgh'[k] if many else ''
         fps.append('<div class="fp"><img alt="%s" src="%s">%s</div>' % (html.escape(img.get('alt', ''), quote=True), src,
                                                                        '<span class="fk">%s</span>' % letter if letter else ''))
