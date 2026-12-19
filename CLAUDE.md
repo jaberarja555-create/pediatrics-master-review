@@ -587,11 +587,12 @@ Owner (latest): remove unpopular, non-examined topics (poisoning, snake/scorpion
   - ftt: the Turner picture follows the causes table.
 - xref(): «is in 3.2» is renumbered too (OSCE newborn station → 10.11).
 - Gaps left: topic ends and the ends of chapters 3 and 9 only (none over 200 px in the middle of a topic).
-- **Wrong pictures out of print (owner, 19 Dec 2026: «some of them are not matching what the description says and some of them are
+- **Wrong pictures in print (owner, 19 Dec 2026: «some of them are not matching what the description says and some of them are
   wrong, we either remove them or put correct medical pictures»; then «we didn't agree to remove all AI pictures»):** every picture was
-  looked at one by one; correct AI pictures STAY. Only 10 wrong or mismatched ones are in PRINT_DROP (tools/nd/build.py, with the reason
-  for each); `figure_of` re-letters what is left and drops an empty figure. Four real X-rays had a cartoon on top (boot, egg, snowman,
-  church): print uses `content/img/<name>_print.jpg` with the cartoon half cut off (PRINT_CROP). The app still shows all pictures.
-  Real replacements: only CC BY (commercial use) figures (Europe PMC works; Wikimedia answers 429 here), credited on the References page.
+  looked at one by one; correct AI pictures STAY. Ten were wrong or did not match the caption; the owner sent real pictures for nine
+  (content/img/<name>_real.jpg, used in print through PRINT_REAL in tools/nd/build.py: ASD, Janeway, Kayser–Fleischer, dactylitis,
+  Reed–Sternberg, clubbing, bow legs, Auer rod, primary TB X-ray) and said «leave the sunken eye, no need» (PRINT_DROP). Pictures with a
+  Science Photo Library or other stock mark are not used. Four real X-rays had a cartoon on top (boot, egg, snowman, church): print uses
+  `content/img/<name>_print.jpg` with the cartoon half cut off (PRINT_CROP). The app still shows its old pictures (owner to decide).
 - **Topics left out of print (owner, 19 Dec 2026: «296 is big for Pediatric»):** PRINT_NOTOPIC = {'immunodeficiency'} (8.7 Immunodeficiency
   & Allergy, the owner's choice from a list of four). Book 294 pages (12 front + 282 body).

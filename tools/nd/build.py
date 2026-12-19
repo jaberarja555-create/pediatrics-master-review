@@ -47,12 +47,12 @@ PRINT_DROP = {'cyanotic_central_cyanosis.jpg', 'cyanotic_squatting.jpg', 'cyanot
 # caption says are left out (ASD drawing with no atrial defect, Janeway lesions that look like hand-foot-mouth disease, fingers that are
 # not clubbed, "no tears" child crying with tears, a normal limbal ring as Kayser–Fleischer, a mass as primary TB, hands that are not
 # swollen as dactylitis, a drawn Auer rod line, a cartoon Reed–Sternberg cell, straight legs as rickets bow legs). Correct AI pictures stay.
-PRINT_DROP |= {'gastroenteritis_sunken_eyes.jpg', 'inf_tb_primary.jpg', 'leukaemia_auer_rod.jpg'}
+PRINT_DROP |= {'gastroenteritis_sunken_eyes.jpg'}     # owner: «leave the sunken eye, no need»
 # real pictures sent by the owner (19 Dec 2026) in place of five of them: content/img/<name>_real.jpg (the ASD drawing without its
 # printed title). His first clubbing and bow-leg pictures carried the Science Photo Library mark (stock): he sent others without it.
-# His TB X-ray (an adult with calcified nodes on both hila) does not show a child's primary TB: not used.
+# His first TB X-ray (an adult with calcified nodes on both hila) did not show primary TB; the second (focus + hilar nodes, arrows) is used.
 PRINT_REAL = {'acyanotic_asd_heart.jpg', 'endocarditis_janeway.jpg', 'liver_kf_ring.jpg', 'sickle_dactylitis.jpg',
-              'solid-tumours_reed_sternberg.jpg', 'bronchiolitis_clubbing.jpg', 'rickets_legs.jpg'}
+              'solid-tumours_reed_sternberg.jpg', 'bronchiolitis_clubbing.jpg', 'rickets_legs.jpg', 'leukaemia_auer_rod.jpg', 'inf_tb_primary.jpg'}
 # the same X-rays with the cartoon overlay (boot, egg, snowman, church) cut off: content/img/<name>_print.jpg
 PRINT_CROP = {'cyanotic_boot_xray.jpg', 'cyanotic_egg_xray.jpg', 'cyanotic_snowman_xray.jpg', 'upper-airway_steeple.jpg'}
 # topics left out of the print book only (the app keeps them); owner, 19 Dec 2026: «296 is big for Pediatric», chose to drop
