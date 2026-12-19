@@ -42,12 +42,19 @@ PRINT_PLAN = [('Cardiology', [8]), ('Pulmonology', [7]), ('Nephrology', [10]), (
 # the raccoon-eyes photo again, not a CT (print only; the app keeps its pictures until the owner decides)
 PRINT_DROP = {'cyanotic_central_cyanosis.jpg', 'cyanotic_squatting.jpg', 'cyanotic_polycythaemia.jpg', 'solid-tumours_wilms_ct.jpg',
               'ftt_constitutional.jpg', 'haemolytic_thal_face.jpg', 'upper-airway_tripod.jpg', 'solid-tumours_burkitt_jaw.jpg'}
-# owner, 19 Dec 2026: «In pediatric book there are a lot of AI pictures, some of them are not matching what the description says and some of
-# them are wrong, we either remove them or put correct medical pictures»: every AI-made photo of a patient or an AI-drawn diagram is left out
-# of the print book (real X-rays, ultrasound, microscopy, endoscopy and the CDC heart drawings stay)
-PRINT_DROP |= {'cardio-basics_down.jpg', 'cardio-basics_normal_heart.jpg', 'acyanotic_vsd_heart.jpg', 'acyanotic_asd_heart.jpg', 'acyanotic_pda_heart.jpg', 'rheumatic_arthritis.jpg', 'rheumatic_erythema_marginatum.jpg', 'rheumatic_nodules.jpg', 'rheumatic_chorea.jpg', 'endocarditis_splinter.jpg', 'endocarditis_osler.jpg', 'endocarditis_janeway.jpg', 'endocarditis_roth.jpg', 'bronchiolitis_indrawing.jpg', 'bronchiolitis_clubbing.jpg', 'asthma_spacer.jpg', 'gastroenteritis_sunken_eyes.jpg', 'gastroenteritis_skin_pinch.jpg', 'gastroenteritis_ors.jpg', 'gastroenteritis_ors_spoon.jpg', 'chronic-diarrhoea_coeliac.jpg', 'chronic-diarrhoea_dh.jpg', 'chronic-diarrhoea_aphthous.jpg', 'chronic-diarrhoea_erythema_nodosum.jpg', 'vomiting_olive_mass.jpg', 'abdomen_redcurrant_stool.jpg', 'liver_palmar_erythema.jpg', 'liver_spider_naevi.jpg', 'liver_ascites.jpg', 'liver_kf_ring.jpg', 'inf_film.jpg', 'inf_rdt.jpg', 'inf_glass.jpg', 'inf_koplik.jpg', 'inf_measles.jpg', 'inf_varicella.jpg', 'inf_scarlet.jpg', 'inf_slapped.jpg', 'inf_hfmd.jpg', 'inf_tb_primary.jpg', 'inf_mantoux.jpg', 'inf_thrush.jpg', 'inf_kala_spleen.jpg', 'inf_diphtheria.jpg', 'inf_pertussis.jpg', 'anaemia_conjunctival_pallor.jpg', 'anaemia_angular_stomatitis.jpg', 'sickle_dactylitis.jpg', 'haemolytic_hepatosplenomegaly.jpg', 'bleeding_petechiae.jpg', 'bleeding_wet_purpura.jpg', 'bleeding_ecchymoses.jpg', 'bleeding_haemarthrosis.jpg', 'bleeding_purpura_fulminans.jpg', 'leukaemia_gum_hypertrophy.jpg', 'leukaemia_auer_rod.jpg', 'solid-tumours_reed_sternberg.jpg', 'solid-tumours_raccoon_eyes.jpg', 'solid-tumours_blueberry_muffin.jpg', 'solid-tumours_leukocoria.jpg', 'growth_length.jpg', 'growth_achondroplasia.jpg', 'growth_hydrocephalus.jpg', 'growth_muac.jpg', 'dev_moro.jpg', 'dev_atnr.jpg', 'dev_parachute.jpg', 'ftt_marasmus.jpg', 'feed_attach.jpg', 'sam_kwash.jpg', 'sam_oedema.jpg', 'sam_rutf.jpg', 'rickets_legs.jpg', 'micro_bitot.jpg', 'micro_acro.jpg', 'micro_angular.jpg', 'osce-growth_ofc.jpg', 'osce-neuro_gowers.jpg', 'osce-neuro_duchenne.jpg', 'osce-neuro_scissoring.jpg', 'osce-newborn_ortolani.jpg', 'osce-newborn_cephalhaematoma.jpg', 'osce-newborn_erb.jpg', 'osce-newborn_bagmask.jpg'}
+# owner, 19 Dec 2026: «some of them are not matching what the description says and some of them are wrong, we either remove them or put
+# correct medical pictures»; then «we didn't agree to remove all AI pictures»: only the pictures that are wrong or do not show what their
+# caption says are left out (ASD drawing with no atrial defect, Janeway lesions that look like hand-foot-mouth disease, fingers that are
+# not clubbed, "no tears" child crying with tears, a normal limbal ring as Kayser–Fleischer, a mass as primary TB, hands that are not
+# swollen as dactylitis, a drawn Auer rod line, a cartoon Reed–Sternberg cell, straight legs as rickets bow legs). Correct AI pictures stay.
+PRINT_DROP |= {'acyanotic_asd_heart.jpg', 'endocarditis_janeway.jpg', 'bronchiolitis_clubbing.jpg', 'gastroenteritis_sunken_eyes.jpg',
+               'liver_kf_ring.jpg', 'inf_tb_primary.jpg', 'sickle_dactylitis.jpg', 'leukaemia_auer_rod.jpg',
+               'solid-tumours_reed_sternberg.jpg', 'rickets_legs.jpg'}
 # the same X-rays with the cartoon overlay (boot, egg, snowman, church) cut off: content/img/<name>_print.jpg
 PRINT_CROP = {'cyanotic_boot_xray.jpg', 'cyanotic_egg_xray.jpg', 'cyanotic_snowman_xray.jpg', 'upper-airway_steeple.jpg'}
+# topics left out of the print book only (the app keeps them); owner, 19 Dec 2026: «296 is big for Pediatric», chose to drop
+# Immunodeficiency & Allergy (rarely examined)
+PRINT_NOTOPIC = {'immunodeficiency'}
 XREF = {}           # app topic number → print topic number (cross-references such as «(8.5)» in the text)
 SLIM_CSS = r"""
 .pg>h2{font-size:11.8pt!important;line-height:1.2!important}.pg>h2 .sn{padding:1mm 4.2mm 1mm 2.4mm!important}
@@ -434,7 +441,7 @@ def build(chs):
         byno = {c['no']: c for c in book['chapters']}
         chapters = []
         for n, (title, olds) in enumerate(PRINT_PLAN, 1):
-            tps = [t for o in olds for t in byno[o]['topics']]
+            tps = [t for o in olds for t in byno[o]['topics'] if t['id'] not in PRINT_NOTOPIC]
             new = []
             for k, t in enumerate(tps, 1):
                 XREF[t['no']] = '%d.%d' % (n, k)
