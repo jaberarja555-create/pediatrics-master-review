@@ -564,7 +564,7 @@ Owner (latest): remove unpopular, non-examined topics (poisoning, snake/scorpion
 
 ## Print book in the Surgery style (18 Dec 2026, owner: «Now make the Pediatrics print book the same way»)
 - Command: `PRINT=1 PART=main python3 tools/nd/build.py && node tools/nd/print.js` → build/nd/Pediatric_Master_Review.pdf
-  (285 pages = 12 front + 273 body; with the OSCE chapter, owner 19 Dec 2026: «bring back the osce to the pediatric book»:
+  (294 pages = 12 front + 282 body; with the OSCE chapter, owner 19 Dec 2026: «bring back the osce to the pediatric book»:
   PRINT_PLAN chapter 11 «Clinical Examination & OSCE» = app chapter 14, its chapter cover kept; front.json lists 11 chapters). The 12 front pages are: cover, authors, this edition with the series shelf and QR, reviewers,
   references, 2 Contents pages and 5 Abbreviations pages. build/nd/free.json holds the free px per page.
 - Look: tools/nd/print_look.css (loaded only with PRINT=1) gives the same look as the Surgery print book. It has light chapter-colour
@@ -587,11 +587,11 @@ Owner (latest): remove unpopular, non-examined topics (poisoning, snake/scorpion
   - ftt: the Turner picture follows the causes table.
 - xref(): «is in 3.2» is renumbered too (OSCE newborn station → 10.11).
 - Gaps left: topic ends and the ends of chapters 3 and 9 only (none over 200 px in the middle of a topic).
-- **AI pictures out of print (owner, 19 Dec 2026: «a lot of AI pictures, some not matching the description, some wrong: remove them or put
-  correct medical pictures»; «296 is big»):** every picture was looked at one by one. 84 AI-made photos of patients, AI-drawn hearts and
-  wrong pictures (e.g. Janeway lesions that look like hand-foot-mouth, a drawn Auer rod line, a cartoon Reed–Sternberg cell, a giant TB
-  "primary complex") are in PRINT_DROP (tools/nd/build.py); `figure_of` re-letters what is left and drops an empty figure. Real X-rays,
-  ultrasound, films, endoscopy and the CDC heart drawings stay. Four real X-rays had a cartoon on top (boot, egg, snowman, church): print
-  uses `content/img/<name>_print.jpg` with the cartoon half cut off (PRINT_CROP). Book 296 → 285 pages. The app still shows all pictures
-  (owner to decide). Real replacements: only CC BY (commercial use) figures (Europe PMC works; Wikimedia answers 429 here), credited on the
-  References page.
+- **Wrong pictures out of print (owner, 19 Dec 2026: «some of them are not matching what the description says and some of them are
+  wrong, we either remove them or put correct medical pictures»; then «we didn't agree to remove all AI pictures»):** every picture was
+  looked at one by one; correct AI pictures STAY. Only 10 wrong or mismatched ones are in PRINT_DROP (tools/nd/build.py, with the reason
+  for each); `figure_of` re-letters what is left and drops an empty figure. Four real X-rays had a cartoon on top (boot, egg, snowman,
+  church): print uses `content/img/<name>_print.jpg` with the cartoon half cut off (PRINT_CROP). The app still shows all pictures.
+  Real replacements: only CC BY (commercial use) figures (Europe PMC works; Wikimedia answers 429 here), credited on the References page.
+- **Topics left out of print (owner, 19 Dec 2026: «296 is big for Pediatric»):** PRINT_NOTOPIC = {'immunodeficiency'} (8.7 Immunodeficiency
+  & Allergy, the owner's choice from a list of four). Book 294 pages (12 front + 282 body).
