@@ -458,3 +458,8 @@ https://srg.studentmasterreview.com and https://ped.studentmasterreview.com (Wor
   Now list such a picture in `content/img/renewed.json` ({"<file>": "<date>"}): build.py puts the list in sw.js (`RENEW`, those are downloaded
   again, not copied) and makes a new version even when index.html is unchanged. First use: chcover_8.jpg, the owner's Cardiology cover with
   Sudanese children (owner, 19 Dec 2026: «it is better to be Sudanese»). Tested in Chromium: old copy → new version → the new picture is saved.
+- **Wrong pictures replaced in the app too (owner, 19 Dec 2026: «do the same for the app»):** the owner's real pictures now replace the
+  wrong ones under the same file names (ASD, Janeway, Kayser–Fleischer, dactylitis, Reed–Sternberg, clubbing, bow legs, Auer rod, primary TB),
+  the four X-rays have their cartoon half cut off (boot, egg, snowman, steeple), all 13 listed in renewed.json. The sunken-eyes picture is
+  gone: in 6.1 the skin-pinch photo sits beside its lists, in 15.10 the ORS photo takes its place; the chapter 6 contents picture is the ORS.
+  Only chapters 2, 6 and 15 were re-planned (tools/pack.js), the other chapters keep their committed layout.json entries.

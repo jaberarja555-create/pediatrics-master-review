@@ -455,7 +455,7 @@ def topic_page(book, ch, t, sub, main, side, pno, pid):
             f'{tabs(book, ch, pno)}{footer(book)}</section>\n')
 
 
-CH_IMG = {1: 'growth_chart', 2: 'sam_oedema', 3: 'neo-jaundice_phototherapy', 5: 'malaria_film', 6: 'gastroenteritis_sunken_eyes',
+CH_IMG = {1: 'growth_chart', 2: 'sam_oedema', 3: 'neo-jaundice_phototherapy', 5: 'malaria_film', 6: 'gastroenteritis_ors',
           7: 'pneumonia_consolidation', 8: 'cyanotic_tof_heart', 9: 'sickle_film'}  # faded picture at the right end of each chapter band in the contents  # faded picture at the right end of each chapter band in the contents
 N_CONTENTS = 2
 LOGO = ('<svg viewBox="0 0 64 46" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round">'
