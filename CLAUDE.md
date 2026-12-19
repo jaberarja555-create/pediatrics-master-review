@@ -564,7 +564,8 @@ Owner (latest): remove unpopular, non-examined topics (poisoning, snake/scorpion
 
 ## Print book in the Surgery style (18 Dec 2026, owner: «Now make the Pediatrics print book the same way»)
 - Command: `PRINT=1 PART=main python3 tools/nd/build.py && node tools/nd/print.js` → build/nd/Pediatric_Master_Review.pdf
-  (253 pages = 12 front + 241 body). The 12 front pages are: cover, authors, this edition with the series shelf and QR, reviewers,
+  (296 pages = 12 front + 284 body; with the OSCE chapter, owner 19 Dec 2026: «bring back the osce to the pediatric book»:
+  PRINT_PLAN chapter 11 «Clinical Examination & OSCE» = app chapter 14, its chapter cover kept; front.json lists 11 chapters). The 12 front pages are: cover, authors, this edition with the series shelf and QR, reviewers,
   references, 2 Contents pages and 5 Abbreviations pages. build/nd/free.json holds the free px per page.
 - Look: tools/nd/print_look.css (loaded only with PRINT=1) gives the same look as the Surgery print book. It has light chapter-colour
   title tabs and bars, gridded tables and box title bars with an arrow. Box colours as in Surgery. The palette is PRINT_PAL navy
@@ -584,4 +585,5 @@ Owner (latest): remove unpopular, non-examined topics (poisoning, snake/scorpion
   - solid-tumours (new): the leukocoria picture now comes before the retinoblastoma table.
   - sam: the two oedema pictures are one row inside 10.6.3, and «marasmic kwashiorkor» is a row of its table.
   - ftt: the Turner picture follows the causes table.
+- xref(): «is in 3.2» is renumbered too (OSCE newborn station → 10.11).
 - Gaps left: topic ends and the ends of chapters 3 and 9 only (none over 200 px in the middle of a topic).

@@ -61,7 +61,7 @@
    {
     "t": "هذه الطبعة",
     "p": [
-     "هذه هي <b>الطبعة الأولى</b> من الكتاب، وتغطّي مادة <span class=\"en\">Pediatrics</span> لطلاب الطب في <b>عشرة فصول</b>:"
+     "هذه هي <b>الطبعة الأولى</b> من الكتاب، وتغطّي مادة <span class=\"en\">Pediatrics</span> لطلاب الطب في <b>أحد عشر فصلًا</b>:"
     ],
     "chapters": [
      "Cardiology",
@@ -73,10 +73,11 @@
      "Endocrinology",
      "Hematology",
      "Rheumatology",
-     "General Pediatrics"
+     "General Pediatrics",
+     "Clinical Examination & OSCE"
     ],
     "p2": [
-     "أما الفحص السريري ومحطات <span class=\"en\">OSCE</span> فقد جمعناها في كتاب مستقل هو <span class=\"en\">OSCE Master Review</span>.",
+     "ويأتي الفحص السريري ومحطات <span class=\"en\">OSCE</span> في الفصل الأخير: أسئلة القصة المرضية بالإنجليزية والعربية، وخطوات الفحص، ومحطات الحالات والبيانات.",
      "المحتوى مبنيّ على أحدث <span class=\"en\">WHO guidelines</span> والبرامج الوطنية (<span class=\"en\">IMCI, ETAT, EPI, CMAM</span>) والمراجع المعتمدة. ويُكتب كل اختصار كاملًا أوّل مرة يرد فيها في الفصل، وتُشرح الكلمات الصعبة جدًا بإيجاز عند أوّل ظهور لها، وفي أوّل الكتاب قائمة بالاختصارات كلّها."
     ]
    },

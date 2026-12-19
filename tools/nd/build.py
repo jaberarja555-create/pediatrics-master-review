@@ -36,7 +36,8 @@ OSCE_NO = int(os.environ.get('OSCE_NO', '0') or 0)
 # Neonatology inside General Pediatrics, no drugs chapter. [new title, app chapters whose topics it holds, app chapter of its cover picture]
 PRINT_PLAN = [('Cardiology', [8]), ('Pulmonology', [7]), ('Nephrology', [10]), ('Gastroenterology', [6]), ('Neurology', [11]),
               ('Infectious Diseases', [5]), ('Endocrinology', [12]), ('Hematology', [9]), ('Rheumatology', [13]),
-              ('General Pediatrics', [1, 2, 4, 3])]
+              ('General Pediatrics', [1, 2, 4, 3]),
+              ('Clinical Examination & OSCE', [14])]   # owner, 19 Dec 2026: «bring back the OSCE to the pediatric book»
 # owner, 12 Dec 2026: «some pictures look very AI, especially the cyanotic child: better to remove them»; solid-tumours_wilms_ct.jpg is
 # the raccoon-eyes photo again, not a CT (print only; the app keeps its pictures until the owner decides)
 PRINT_DROP = {'cyanotic_central_cyanosis.jpg', 'cyanotic_squatting.jpg', 'cyanotic_polycythaemia.jpg', 'solid-tumours_wilms_ct.jpg',
@@ -240,7 +241,7 @@ def xref(src, tid):
             return m.group(0)
         XLOG.append((tid, m.group(0), XREF[old]))
         return m.group(1) + XREF[old]
-    return re.sub(r'((?:\(|\(see |, |see |and |or )\s?)(\d{1,2}\.\d{1,2})(?=\)|,|;| and | or )', rep, src)
+    return re.sub(r'((?:\(|\(see |, |see |and |or |is in )\s?)(\d{1,2}\.\d{1,2})(?=\)|,|;| and | or )', rep, src)
 
 
 def group_figures(root):
